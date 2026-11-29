@@ -137,7 +137,7 @@
       .reel {
         position: relative; overflow: hidden; border-radius: 10px;
         min-width: 0; min-height: 0;
-        aspect-ratio: 1 / 3; /* 창 높이 = 칸 너비 × 3, 칸 3개와 정확히 일치 */
+        aspect-ratio: 1 / 4; /* 창 높이 = 칸 너비 × 4, 칸 4개와 정확히 일치 */
         background: linear-gradient(180deg, #0d2c50 0%, #0a2145 50%, #0d2c50 100%);
         box-shadow: inset 0 14px 18px -8px rgba(0,0,0,.75), inset 0 -14px 18px -8px rgba(0,0,0,.75);
       }
@@ -375,14 +375,14 @@
           <button class="spin-btn" id="spinBtn" type="button">시작</button>
         </div>
         <button class="refill-btn" id="refillBtn" type="button" hidden>점수 리필<small>100,000점으로 다시 채우기</small></button>
-        <div class="foot">실제 돈이 오가지 않는 가상 점수 게임이에요. 당첨 배당은 베팅 금액에 비례해요. 당첨은 가로 3줄 + 대각선 2줄, 왼쪽부터 3개 이상 일치.</div>
+        <div class="foot">실제 돈이 오가지 않는 가상 점수 게임이에요. 당첨 배당은 베팅 금액에 비례해요. 당첨은 가로 4줄 + 대각선 2줄, 왼쪽부터 3개 이상 일치.</div>
       </div>
     </main>
 
     <div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
       <div class="modal-card">
         <h2 id="helpTitle">게임 방법 · 배당표</h2>
-        <p>게임은 100,000점으로 시작해요. 시작 버튼을 누를 때마다 현재 <b>베팅 금액</b>만큼 차감돼요. 릴 4개가 순서대로 멈추고, 5개 라인(가로 3줄·대각선 2줄)에서 왼쪽부터 같은 심볼 3개 이상이 맞으면 당첨이에요.</p>
+        <p>게임은 100,000점으로 시작해요. 시작 버튼을 누를 때마다 현재 <b>베팅 금액</b>만큼 차감돼요. 릴 4개가 순서대로 멈추고, 6개 라인(가로 4줄·대각선 2줄)에서 왼쪽부터 같은 심볼 3개 이상이 맞으면 당첨이에요.</p>
         <p><b>베팅</b> — −/+ 버튼으로 100·200·300·500·1,000점 단계를 오르내릴 수 있어요. 지금 베팅 금액은 −와 + 사이에 표시돼요. 당첨 배당은 베팅 금액에 비례해서 커지고(베팅 1,000점이면 배당표의 10배), 남은 점수가 베팅보다 적으면 시작할 수 없어요.</p>
         <p><b>리필</b> — 남은 점수가 최소 베팅(100점)보다 적어지면 리필 버튼이 나타나고, 누르면 100,000점으로 무료로 다시 채워져요.</p>
         <h3>배당표 (베팅 100점 기준 · 베팅에 비례)</h3>
@@ -420,8 +420,8 @@
       };
       var KEYS = Object.keys(SYMBOLS);
       var LINES = [
-        [0, 0, 0, 0], [1, 1, 1, 1], [2, 2, 2, 2],
-        [0, 1, 2, 1], [2, 1, 0, 1]
+        [0, 0, 0, 0], [1, 1, 1, 1], [2, 2, 2, 2], [3, 3, 3, 3],
+        [0, 1, 2, 3], [3, 2, 1, 0]
       ];
       var BET_LEVELS = [100, 200, 300, 500, 1000], START_SCORE = 100000, BURST_CHUNK = 500;
       var BIG_WIN = 1000, JACKPOT_WIN = 3000; // 베팅 100점 기준, 실제 판정은 베팅 배율만큼 비례
@@ -462,15 +462,15 @@
           reel.appendChild(strip); reelsEl.appendChild(reel);
           reelEls.push(reel); cellMap.push([]);
           var col = [];
-          for (var row = 0; row < 3; row++) {
+          for (var row = 0; row < 4; row++) {
             var k = randPick(currentWeights());
             col.push(k);
             var c = makeCell(k);
             strip.appendChild(c);
             if (row === 0) cellMap[r].top = c;
           }
-          // 초기 화면: 위에서부터 3칸이 보이도록 cellMap 재구성
-          cellMap[r] = [strip.children[0], strip.children[1], strip.children[2]];
+          // 초기 화면: 위에서부터 4칸이 보이도록 cellMap 재구성
+          cellMap[r] = [strip.children[0], strip.children[1], strip.children[2], strip.children[3]];
           prevFinal.push(col);
         }
         // 전구
@@ -575,7 +575,7 @@
         src.start(t); src.stop(t + dur + 0.05);
       }
 
-      /* 배경음: 작자 권리가 끝난 전통·고전 멜로디 8곡을 8비트로 새로 편곡 — 첫 곡은 항상 코로베이니키, 이후 곡이 끝날 때마다 무작위로 다음 곡을 고르되 같은 곡이 연속으로 나오지 않음 */
+      /* 배경음: 작자 권리가 끝난 전통·고전 멜로디 8곡을 8비트로 새로 편곡 — 첫 곡부터 무작위로 고르고, 곡이 끝날 때마다 무작위로 다음 곡을 고르되 같은 곡이 연속으로 나오지 않음 */
       var BGM_SONGS = [
         { // 1곡: 코로베이니키 (러시아 전통 민요, Am)
           lead: [76,0,71,72,74,0,72,71, 69,0,0,72,76,0,74,72, 71,0,0,72,74,0,76,0, 72,0,69,0,69,0,0,0,
@@ -610,7 +610,7 @@
                  69,0,72,0,74,0,76,77, 76,0,74,0,71,0,67,69, 71,0,72,74,71,0,68,0, 69,0,0,0,0,0,0,0],
           roots: [57, 55, 57, 52, 57, 55, 52, 57] }
       ];
-      var bgmSong = 0, bgmBlock = -1; // 현재 재생 중인 곡 번호와 64스텝 블록 번호 (시작 곡은 코로베이니키 0번)
+      var bgmSong = Math.floor(Math.random() * BGM_SONGS.length), bgmBlock = -1; // 현재 재생 중인 곡 번호와 64스텝 블록 번호 (시작 곡도 무작위)
       var JACK_LEAD = [72,76,79,84, 79,84,88,84, 86,84,81,79, 81,79,76,74,
                        72,76,79,84, 89,88,84,81, 84,81,79,76, 79,0,84,0];
       var JACK_ROOT = [48, 48, 55, 55, 53, 53, 55, 55];
@@ -621,7 +621,7 @@
         if (!AC) return;
         if (mode === "off") { if (schedTimer) { clearInterval(schedTimer); schedTimer = null; } return; }
         stepIdx = 0; nextStepTime = AC.currentTime + 0.06;
-        if (mode === "bgm") { bgmBlock = -1; bgmSong = 0; } // 배경음이 시작될 때 첫 곡은 항상 코로베이니키
+        if (mode === "bgm") { bgmBlock = -1; bgmSong = Math.floor(Math.random() * BGM_SONGS.length); } // 배경음이 시작될 때 첫 곡도 무작위로 고른다
         if (!schedTimer) schedTimer = setInterval(schedule, 40);
       }
       function schedule() {
@@ -635,7 +635,7 @@
       function scheduleStep(step, t, mode) {
         if (mode === "bgm") {
           var block = Math.floor(step / 64);
-          if (block !== bgmBlock) { // 첫 블록은 코로베이니키(0번) 그대로, 이후 곡이 끝날 때마다 직전 곡과 다른 곡을 무작위로 선택
+          if (block !== bgmBlock) { // 첫 블록은 시작 때 고른 곡 그대로, 이후 곡이 끝날 때마다 직전 곡과 다른 곡을 무작위로 선택
             if (bgmBlock !== -1) {
               var nxt = bgmSong;
               while (nxt === bgmSong) nxt = Math.floor(Math.random() * BGM_SONGS.length);
@@ -1597,13 +1597,13 @@
         seq.forEach(function (k, idx) {
           var c = makeCell(k);
           strip.appendChild(c);
-          if (idx >= seq.length - 3) cellMap[reelIdx].push(c);
+          if (idx >= seq.length - 4) cellMap[reelIdx].push(c);
         });
         // 칸 높이는 실제로 렌더링된 첫 칸에서 재고, 목표 이동량은 (스트립 전체 높이 − 보이는 높이)로 잡는다.
         var cellH = strip.firstElementChild ? strip.firstElementChild.getBoundingClientRect().height : 0;
         var target = strip.getBoundingClientRect().height - reel.getBoundingClientRect().height;
-        if (!(cellH > 0)) cellH = reel.clientHeight / 3;
-        if (!(target > 0)) target = (seq.length - 3) * cellH;
+        if (!(cellH > 0)) cellH = reel.clientHeight / 4;
+        if (!(target > 0)) target = (seq.length - 4) * cellH;
         if (cellH > 0) target = Math.round(target / cellH) * cellH; // 칸 경계에 정확히 스냅
         var start = performance.now(), lastTickIdx = 0;
         strip.style.transform = "translateY(0px)";
@@ -1630,7 +1630,7 @@
         if (state.spinning) return;
         reelEls.forEach(function (reel) {
           var strip = reel.querySelector(".strip");
-          if (!strip || strip.children.length <= 3) return;
+          if (!strip || strip.children.length <= 4) return;
           var ch = strip.firstElementChild ? strip.firstElementChild.getBoundingClientRect().height : 0;
           var t = strip.getBoundingClientRect().height - reel.getBoundingClientRect().height;
           if (ch > 0) t = Math.round(t / ch) * ch;
@@ -1641,7 +1641,7 @@
       /* ═══════════ 결과 결정 ═══════════ */
       function randomGrid() {
         var w = currentWeights(), g = [];
-        for (var r = 0; r < 4; r++) { g.push([randPick(w), randPick(w), randPick(w)]); }
+        for (var r = 0; r < 4; r++) { g.push([randPick(w), randPick(w), randPick(w), randPick(w)]); }
         return g;
       }
       function forcedWinGrid() { // 예시 확정: 라인 하나를 큰 당첨으로
@@ -1656,7 +1656,7 @@
         }
         // 해파리 타임과 겹치지 않게
         var jelly = 0; g.forEach(function (col) { col.forEach(function (s) { if (s === "jellyfish") jelly++; }); });
-        if (jelly >= 3) { outer: for (var r2 = 0; r2 < 4; r2++) for (var row = 0; row < 3; row++) if (g[r2][row] === "jellyfish") { g[r2][row] = "cucumber"; break outer; } }
+        if (jelly >= 3) { outer: for (var r2 = 0; r2 < 4; r2++) for (var row = 0; row < 4; row++) if (g[r2][row] === "jellyfish") { g[r2][row] = "cucumber"; break outer; } }
         return g;
       }
       function computeAnticipation(g) {
@@ -1665,7 +1665,7 @@
           line = LINES[li];
           if (g[0][line[0]] === g[1][line[1]] && g[1][line[1]] === g[2][line[2]]) return true;
         }
-        for (row = 0; row < 3; row++) {
+        for (row = 0; row < 4; row++) {
           sp = 0;
           for (r = 0; r < 3; r++) if (SYMBOLS[g[r][row]].special) sp++;
           if (sp >= 2) return true;
@@ -1682,7 +1682,7 @@
             total += amt; wins.push({ line: li, sym: first, count: count, amt: amt });
           }
         });
-        for (var r = 0; r < 4; r++) for (var row = 0; row < 3; row++) {
+        for (var r = 0; r < 4; r++) for (var row = 0; row < 4; row++) {
           if (g[r][row] === "jellyfish") jelly++;
           if (SYMBOLS[g[r][row]].special) specials.push({ reel: r, row: row, sym: g[r][row] });
         }
@@ -1745,7 +1745,7 @@
               spinReel(reelIdx, grid[reelIdx], durations[reelIdx], function () {
                 stopped[reelIdx] = true; doneCount++;
                 // 특수 심볼이 이 릴에 떴으면 스팅 + 표시
-                for (var row = 0; row < 3; row++) {
+                for (var row = 0; row < 4; row++) {
                   if (SYMBOLS[grid[reelIdx][row]].special) {
                     sfxSpecialSting();
                     var c = cellMap[reelIdx][row]; if (c) c.classList.add("special-hit");
