@@ -413,8 +413,6 @@
         </div>
       </section>
 
-      <div class="jackpot-strip" id="jackpotStrip">잭팟 <span id="jackpotAmt">10,000,000</span>점</div>
-
       <div class="banner" id="banner" role="status">100,000점이 준비됐어요. 베팅 금액을 고르고 시작 버튼을 눌러보세요!</div>
 
       <section class="reel-frame" id="reelFrame" aria-label="릴">
@@ -617,7 +615,6 @@
         scoreVal.textContent = fmt(state.score);
         memoryVal.textContent = fmt(state.memory);
         winVal.textContent = fmt(state.lastWin);
-        $("jackpotAmt").textContent = fmt(state.jackpot);
         var cantAfford = state.score < curBet() && state.jellySpins === 0;
         scoreMeter.classList.toggle("empty", cantAfford);
         controlRow.classList.toggle("over", cantAfford);
