@@ -263,9 +263,17 @@
       .modal-card h3 { margin: 16px 0 6px; font-size: 17px; color: #7fd4ff; font-weight: 400; }
       .modal-card p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.55; color: #d9f1ff; font-family: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
       .mini-card { text-align: center; }
-      .mini-num { width: 104px; height: 104px; margin: 10px auto; border-radius: 50%; border: 3px solid #b98a2f; background: #051c36; color: #ffe98a; font-size: 54px; display: flex; align-items: center; justify-content: center; }
-      .mini-num.win { border-color: #ffd34d; box-shadow: 0 0 18px rgba(255, 211, 77, .8); }
-      .mini-num.lose { border-color: #5a6b7d; color: #9fb6c9; box-shadow: none; }
+      .mini-dice { width: 104px; height: 104px; margin: 10px auto; background: linear-gradient(145deg, #ffffff, #dfe6ee); border-radius: 20px; border: 3px solid #b98a2f; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 14px; box-sizing: border-box; box-shadow: 0 6px 14px rgba(0,0,0,.35); }
+      .mini-dice .pip { width: 72%; height: 72%; margin: auto; border-radius: 50%; }
+      .mini-dice .pip.on { background: #22303e; }
+      .mini-dice.four .pip.on { background: #d8453a; }
+      .mini-dice.one .pip.on { background: #d8453a; width: 96%; height: 96%; }
+      .mini-dice.win { border-color: #ffd34d; box-shadow: 0 0 18px rgba(255, 211, 77, .8); }
+      .mini-dice.lose { border-color: #5a6b7d; filter: grayscale(.55); box-shadow: none; }
+      @keyframes diceTumble { 0% { transform: rotate(0deg) translate(0, 0); } 20% { transform: rotate(17deg) translate(5px, -11px); } 40% { transform: rotate(-14deg) translate(-6px, -4px); } 60% { transform: rotate(12deg) translate(4px, -13px); } 80% { transform: rotate(-8deg) translate(-3px, -3px); } 100% { transform: rotate(0deg) translate(0, 0); } }
+      .mini-dice.rolling { animation: diceTumble .22s linear infinite; }
+      @keyframes diceLand { 0% { transform: translateY(-15px) scale(1.05); } 55% { transform: translateY(2px) scale(.98); } 100% { transform: translateY(0) scale(1); } }
+      .mini-dice.land { animation: diceLand .3s ease-out; }
       .mini-pot { font-size: 19px; color: #ffd34d; margin: 4px 0 10px; }
       .mini-btns { display: flex; gap: 10px; }
       .mini-btn { flex: 1; padding: 12px 0; border: none; border-radius: 14px; font-size: 20px; line-height: 1.25; color: #fff; cursor: pointer; font-family: inherit; }
@@ -340,7 +348,7 @@
       @media (prefers-reduced-motion: reduce) {
         .bulbs.chase .bulb, .cell.win .tile, .banner.yesi, .spin-btn.ready,
         .jackpot-overlay .rays, .jackpot-overlay .big-text, .reel-frame.tension,
-        .cabinet.shake-hard, .cabinet.shake-mega { animation: none !important; }
+        .cabinet.shake-hard, .cabinet.shake-mega, .mini-dice.rolling, .mini-dice.land { animation: none !important; }
       }
     #gameTitle { cursor: pointer; -webkit-tap-highlight-color: transparent; }
       body.theme-fruit { background: radial-gradient(130% 55% at 50% -12%, rgba(255, 244, 190, .55), transparent), linear-gradient(180deg, #9edb72, #4da544 55%, #2f7a33); }
@@ -427,13 +435,13 @@
 
     <div class="modal" id="miniModal" role="dialog" aria-modal="true" aria-labelledby="miniTitle">
       <div class="modal-card mini-card">
-        <h2 id="miniTitle">미니게임 · 큰수? 작은수?</h2>
-        <p>당첨금을 걸고 2배에 도전해요. 숫자 1~10 중 하나가 나와요. 맞히면 건 금액의 2배, 틀리면 건 금액을 잃어요. 최대 5연속까지 도전할 수 있어요.</p>
-        <div class="mini-num" id="miniNum">?</div>
+        <h2 id="miniTitle">미니게임 · 주사위 큰수? 작은수?</h2>
+        <p>당첨금을 걸고 주사위를 굴려요. 눈 1~3은 작은수, 4~6은 큰수예요. 맞히면 건 금액의 2배, 틀리면 건 금액을 잃어요. 최대 5연속까지 도전할 수 있어요.</p>
+        <div class="mini-dice" id="miniDice"></div>
         <div class="mini-pot" id="miniPot">건 금액 0점</div>
         <div class="mini-btns">
-          <button type="button" class="mini-btn small" id="miniSmall">작은수<br>1~5</button>
-          <button type="button" class="mini-btn big" id="miniBig">큰수<br>6~10</button>
+          <button type="button" class="mini-btn small" id="miniSmall">작은수<br>1~3</button>
+          <button type="button" class="mini-btn big" id="miniBig">큰수<br>4~6</button>
         </div>
         <button type="button" class="mini-collect" id="miniCollect">그냥 받기</button>
         <p class="mini-msg" id="miniMsg"></p>
@@ -445,7 +453,7 @@
         <p>게임은 100,000점으로 시작해요. 시작 버튼을 누를 때마다 현재 <b>베팅 금액</b>만큼 차감돼요. 릴 4개가 순서대로 멈추고, 6개 라인(가로 4줄·대각선 2줄)에서 왼쪽부터 같은 심볼 3개 이상이 맞으면 당첨이에요.</p>
         <p><b>베팅</b> — −/+ 버튼으로 100점 단위로 2,000점까지 오르내릴 수 있어요. 베팅을 올릴 때마다 릴 테두리 전구가 양쪽 끝에서 안쪽으로 하나씩 더 켜지고, 베팅 금액은 켜진 전구 수 × 100점이에요. 당첨 배당은 베팅 금액에 비례해서 커지고(베팅 2,000점이면 배당표의 20배), 남은 점수가 베팅보다 적으면 시작할 수 없어요.</p>
         <p><b>리필</b> — 남은 점수가 최소 베팅(100점)보다 적어지면 리필 버튼이 나타나고, 누르면 100,000점으로 무료로 다시 채워져요.</p>
-        <p><b>미니게임</b> — 일반 게임에서 당첨되면 큰수·작은수 미니게임 창이 열려요. 당첨금을 걸고 나오는 숫자 1~10이 작은수(1~5)인지 큰수(6~10)인지 맞히면 2배, 틀리면 건 금액을 잃어요. 최대 5연속까지 도전할 수 있고, 언제든 그냥 받을 수 있어요.</p>
+        <p><b>미니게임</b> — 일반 게임에서 당첨되면 주사위 미니게임 창이 열려요. 당첨금을 걸고 주사위 눈이 작은수(1~3)인지 큰수(4~6)인지 맞히면 2배, 틀리면 건 금액을 잃어요. 최대 5연속까지 도전할 수 있고, 언제든 그냥 받을 수 있어요.</p>
         <h3>배당표 (베팅 100점 기준 · 베팅에 비례)</h3>
         <div id="payTable"></div>
         <h3>특수 기능</h3>
@@ -2143,11 +2151,20 @@
           : "현재 " + fmt(miniPot) + "점 · " + miniRound + "연속 성공 (최대 5회)";
         $("miniCollect").textContent = miniRound === 0 ? "그냥 받기" : "받기 (" + fmt(miniPot) + "점)";
       }
+      var DICE_PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+      function renderDice(n) { // 주사위 눈을 점 무늬로 그린다 (1과 4는 빨간 눈)
+        var el = $("miniDice"); if (!el) return;
+        var on = DICE_PIPS[n] || [], html = "";
+        for (var i = 1; i <= 9; i++) html += '<span class="pip' + (on.indexOf(i) >= 0 ? " on" : "") + '"></span>';
+        el.innerHTML = html;
+        el.classList.toggle("one", n === 1);
+        el.classList.toggle("four", n === 4);
+      }
       function openMini(amount) {
         miniOpen = true; miniPot = amount; miniRound = 0; miniBusy = false; miniStaked = false;
-        $("miniNum").textContent = "?";
-        $("miniNum").className = "mini-num";
-        $("miniMsg").textContent = "당첨금 " + fmt(amount) + "점을 걸고 도전할까요? 그냥 받으면 이대로 끝나요.";
+        $("miniDice").className = "mini-dice";
+        renderDice(6);
+        $("miniMsg").textContent = "당첨금 " + fmt(amount) + "점을 걸고 주사위를 굴릴까요? 그냥 받으면 이대로 끝나요.";
         miniPotRender();
         $("miniModal").classList.add("open");
         setBulbs("chase");
@@ -2171,39 +2188,43 @@
         if (!miniStaked) { // 첫 도전에서 당첨금을 점수에서 빼서 건다
           state.score -= miniPot; miniStaked = true; render();
         }
-        var n = 1 + Math.floor(Math.random() * 10);
-        var numEl = $("miniNum");
-        numEl.className = "mini-num";
-        $("miniMsg").textContent = "숫자가 돌아갑니다…";
-        var spins = 0;
-        await new Promise(function (res) {
-          var iv = setInterval(function () {
-            numEl.textContent = 1 + Math.floor(Math.random() * 10);
-            if (AC && !muted && spins % 2 === 0) tone(100, AC.currentTime, 0.03, "square", 0.045);
-            if (++spins >= 14) { clearInterval(iv); res(); }
-          }, 60);
-        });
-        numEl.textContent = n;
-        var win = (pick === "big") === (n >= 6);
+        var n = 1 + Math.floor(Math.random() * 6);
+        var diceEl = $("miniDice");
+        diceEl.className = "mini-dice rolling";
+        renderDice(1 + Math.floor(Math.random() * 6));
+        $("miniMsg").textContent = "주사위가 굴러갑니다…";
+        var delays = [90, 90, 100, 110, 130, 150, 180, 220, 280]; // 점점 느려져 눈이 읽힌다
+        for (var di = 0; di < delays.length; di++) {
+          await wait(delays[di]);
+          renderDice(1 + Math.floor(Math.random() * 6));
+          if (AC && !muted) tone(94, AC.currentTime, 0.03, "triangle", 0.04);
+        }
+        diceEl.classList.remove("rolling");
+        renderDice(n);
+        diceEl.classList.add("land");
+        setTimeout(function () { diceEl.classList.remove("land"); }, 340);
+        if (AC && !muted) noiseHit(AC.currentTime, 0.05, 0.12, 1100, 1); // 착지 탁 소리
+        await wait(450); // 멈춘 눈을 확인할 시간
+        var win = (pick === "big") === (n >= 4);
         if (win) {
           miniPot *= 2; miniRound++;
-          numEl.classList.add("win");
+          diceEl.classList.add("win");
           sfxFanfare(false);
           if (miniRound >= 5) {
-            $("miniMsg").textContent = n + "! 5연속 성공! " + fmt(miniPot) + "점을 자동으로 받아요.";
+            $("miniMsg").textContent = "주사위 " + n + "! 5연속 성공! " + fmt(miniPot) + "점을 자동으로 받아요.";
             miniPotRender();
             await wait(1000);
             var got = miniPot; miniPot = 0;
             state.score += got;
             closeMini(got);
           } else {
-            $("miniMsg").textContent = n + "! 맞혔어요. 한 번 더 도전하거나 받을 수 있어요.";
+            $("miniMsg").textContent = "주사위 " + n + "! 맞혔어요. 한 번 더 도전하거나 받을 수 있어요.";
             miniPotRender();
           }
         } else {
-          numEl.classList.add("lose");
+          diceEl.classList.add("lose");
           sfxMiss();
-          $("miniMsg").textContent = n + "! 아쉬워요. 건 금액 " + fmt(miniPot) + "점을 잃었어요.";
+          $("miniMsg").textContent = "주사위 " + n + "! 아쉬워요. 건 금액 " + fmt(miniPot) + "점을 잃었어요.";
           miniPot = 0;
           await wait(1200);
           closeMini(0);
@@ -2494,6 +2515,7 @@
 
       try { applyTheme("fruit", true); } catch (e) {}
       try { applyBetBulbs(); } catch (e) {}
+      try { renderDice(6); } catch (e) {}
       $("gameTitle").addEventListener("click", function () { sfxButton(); applyTheme(curTheme === "fruit" ? "ocean" : "fruit"); });
 
       render();
