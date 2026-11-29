@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>로또 번호 생성기</title>
+<style>
+  :root{
+    --bg:#f6f3ec; --card:#ffffff; --card2:#fffaf0; --ink:#1a1d24; --muted:#6b7280; --line:#e8e2d4;
+    --accent:#e63329; --accent2:#ff8a00; --gold:#fbc400; --blue:#69c8f2; --red:#ff7272; --gray:#aaaaaa; --green:#b0d840;
+    --btn:#111827; --btn-ink:#fff; --chip:#f1ede1; --radius:18px;
+    --shadow:0 10px 30px rgba(20,20,40,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#12151c; --card:#1c202a; --card2:#232735; --ink:#f3f4f6; --muted:#9aa3b2; --line:#2e3446; --chip:#262b3a; --btn:#fbc400; --btn-ink:#111; --shadow:0 10px 30px rgba(0,0,0,.35); }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}
+  button,[role="button"],select,input{ min-height:44px; }
+  .wrap{max-width:520px;margin:0 auto;padding:14px 14px 28px}
+  /* Header */
+  .head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:6px 2px 12px}
+  .head h1{font-size:26px;line-height:1.05;margin:0;letter-spacing:-.03em;font-weight:900}
+  .head h1 span{color:var(--accent)}
+  .head p{margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.45}
+  .badge{flex:0 0 auto;background:var(--ink);color:var(--bg);font-weight:800;font-size:11px;letter-spacing:.06em;padding:7px 9px;border-radius:999px;margin-top:4px}
+  /* Tabs */
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--card);border:1px solid var(--line);padding:6px;border-radius:999px;box-shadow:var(--shadow);position:sticky;top:10px;z-index:20}
+  .tab{border:0;border-radius:999px;background:transparent;font-weight:900;font-size:15px;padding:12px 8px;cursor:pointer;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--ink);color:#fff}
+  @media (prefers-color-scheme: dark){ .tab[aria-selected="true"]{background:var(--gold);color:#111} }
+  .tab small{display:block;font-size:11px;font-weight:700;opacity:.75;margin-top:1px}
+  /* Panels */
+  .panel{display:none;margin-top:14px}
+  .panel.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+  .card h2{margin:0 0 4px;font-size:17px;letter-spacing:-.02em}
+  .card .desc{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+  .label{font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+  .label:first-child{margin-top:2px}
+  /* segmented */
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:44px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;font-weight:900;font-size:15px;padding:10px 4px;cursor:pointer;color:var(--ink)}
+  .seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  @media (prefers-color-scheme: dark){ .seg button.on{background:var(--gold);color:#111;border-color:var(--gold)} }
+  .seg button:active{transform:scale(.96)}
+  /* number grid */
+  .grid45{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .nbtn{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line);background:var(--card2);font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;min-height:40px;color:var(--ink)}
+  .nbtn:active{transform:scale(.92)}
+  .nbtn.sel{color:#111;border-color:transparent;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+  .nbtn.sel.c1{background:var(--gold)} .nbtn.sel.c2{background:var(--blue)} .nbtn.sel.c3{background:var(--red)} .nbtn.sel.c4{background:#c9c9c9} .nbtn.sel.c5{background:var(--green)}
+  .fixedMeta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+  .textBtn{border:0;background:none;font-weight:800;color:var(--accent);cursor:pointer;padding:8px 4px;min-height:36px}
+  /* toggle */
+  .toggleRow{display:flex;gap:12px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .toggleRow input{width:22px;height:22px;accent-color:var(--accent);margin-top:2px;flex:0 0 auto}
+  .toggleRow b{font-size:14.5px}
+  .toggleRow p{margin:4px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+  /* CTA */
+  .cta{width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#e63329,#ff8a00);color:#fff;box-shadow:0 12px 24px rgba(230,51,41,.25);letter-spacing:-.01em}
+  .cta:active{transform:scale(.985)}
+  .cta2{width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#0f766e,#0891b2);color:#fff;box-shadow:0 12px 24px rgba(8,145,178,.22)}
+  .cta2:active{transform:scale(.985)}
+  /* results */
+  .resultCard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+  .resultHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .resultHead b{font-size:15px}
+  .resultHead span{font-size:12px;color:var(--muted)}
+  .gameRow{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px dashed var(--line)}
+  .gameRow:first-of-type{border-top:0}
+  .glabel{width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex:0 0 auto}
+  .balls{display:flex;gap:5px;flex-wrap:wrap;flex:1}
+  .ball{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#111;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.12);position:relative;animation:pop .35s cubic-bezier(.2,1.6,.4,1) both}
+  .ball small{position:absolute;top:-4px;right:-2px;font-size:9px;background:#111;color:#fff;border-radius:999px;padding:1px 4px;line-height:1}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .b1{background:var(--gold)} .b2{background:var(--blue)} .b3{background:var(--red)} .b4{background:#c9c9c9} .b5{background:var(--green)}
+  .empty{ text-align:center;padding:22px 10px;color:var(--muted);font-size:13.5px;line-height:1.6;border:1.5px dashed var(--line);border-radius:14px;background:var(--card2)}
+  .actions{display:flex;gap:8px;margin-top:12px}
+  .actions button{flex:1;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:800;padding:11px;cursor:pointer;color:var(--ink)}
+  /* pension */
+  .digitFix{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .digitFix select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 2px;text-align:center;font-weight:900;font-size:15px;background:var(--card);color:var(--ink)}
+  .digitFix label{font-size:11px;text-align:center;color:var(--muted);font-weight:700;display:block;margin-bottom:4px}
+  .ticket{background:linear-gradient(135deg,#ecfeff,#f0fdfa);border:1px solid #a7f3d0;border-radius:16px;padding:12px;margin-bottom:8px}
+  @media (prefers-color-scheme: dark){ .ticket{background:#132a2e;border-color:#134e4a} }
+  .ticketTop{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#0f766e;margin-bottom:8px}
+  @media (prefers-color-scheme: dark){ .ticketTop{color:#5eead4} }
+  .pnum{display:flex;gap:5px;align-items:center}
+  .jo{width:42px;height:42px;border-radius:10px;background:#0f766e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex:0 0 auto}
+  .dig{flex:1;height:42px;border-radius:10px;background:#fff;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#111}
+  @media (prefers-color-scheme: dark){ .dig{background:#1c202a;color:#fff} }
+  .note{font-size:12.5px;line-height:1.65;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .note b{color:var(--ink)}
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:10px 14px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:50;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{ text-align:center;color:var(--muted);font-size:12px;line-height:1.6;padding:8px 10px 0}
+  @media (prefers-reduced-motion: reduce){ .ball{animation:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div>
+      <h1>로또 번호 <span>생성기</span></h1>
+      <p>버튼 한 번이면 바로 번호가 나와요.<br>이 기기 안에서만 계산하고, 어디에도 보내지 않아요.</p>
+    </div>
+    <div class="badge">FOR FUN</div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="복권 종류">
+    <button class="tab" id="tab-lotto" role="tab" aria-selected="true" onclick="switchTab('lotto')">로또 6/45<small>1~45 중 6개</small></button>
+    <button class="tab" id="tab-pension" role="tab" aria-selected="false" onclick="switchTab('pension')">연금복권 720+<small>조 + 6자리</small></button>
+  </div>
+
+  <!-- LOTTO -->
+  <section class="panel active" id="panel-lotto" role="tabpanel" aria-labelledby="tab-lotto">
+    <div class="card">
+      <h2>어떻게 뽑을까요?</h2>
+      <p class="desc">고정하고 싶은 번호가 있으면 눌러두세요. 나머지는 무작위로 채워요.</p>
+
+      <div class="label">게임 수</div>
+      <div class="seg" id="lottoCountSeg">
+        <button data-v="1">1게임</button><button data-v="2">2게임</button><button data-v="3" class="on">3게임</button><button data-v="4">4게임</button><button data-v="5">5게임</button>
+      </div>
+
+      <div class="label">고정 번호 · 최대 5개</div>
+      <div class="grid45" id="grid45"></div>
+      <div class="fixedMeta"><span id="fixedCount">선택 0 / 5개</span><button class="textBtn" onclick="clearFixed()">선택 지우기</button></div>
+
+      <div class="label">옵션</div>
+      <label class="toggleRow">
+        <input type="checkbox" id="avoidShare" checked>
+        <span><b>당첨금 나눠먹기 줄이기</b>
+        <p>생일 날짜(1~31)에 몰린 조합, 1·2·3처럼 이어지는 연속 번호, 한 구간에 몰린 조합처럼 다른 사람과 겹치기 쉬운 패턴을 덜 써요. <b>당첨 확률이 올라가는 건 아니에요.</b> 어떤 조합이든 뽑힐 확률은 똑같고, 혹시 당첨됐을 때 나눌 사람이 적어지길 노리는 방식이에요.</p></span>
+      </label>
+
+      <div style="height:14px"></div>
+      <button class="cta" onclick="genLotto()">🎱 번호 생성하기</button>
+    </div>
+
+    <div class="resultCard">
+      <div class="resultHead"><b>생성된 번호</b><span id="lottoMeta">아직 생성 전</span></div>
+      <div id="lottoResults"><div class="empty">위에서 게임 수와 고정 번호를 고르고<br><b>번호 생성하기</b>를 눌러보세요.</div></div>
+      <div class="actions" id="lottoActions" style="display:none">
+        <button onclick="genLotto()">↻ 다시 뽑기</button>
+        <button onclick="copyLotto()">번호 복사하기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PENSION -->
+  <section class="panel" id="panel-pension" role="tabpanel" aria-labelledby="tab-pension">
+    <div class="card">
+      <h2>연금복권 720+ 뽑기</h2>
+      <p class="desc">1~5조 중 하나 + 6자리 숫자예요. 세트는 같은 6자리를 1~5조 전부로 사는 방식이라, 1등과 2등을 같이 노릴 수 있어요.</p>
+
+      <div class="label">구매 방식</div>
+      <div class="seg" id="pensionModeSeg">
+        <button data-v="single" class="on">낱장</button><button data-v="set">세트 · 5장</button>
+      </div>
+
+      <div id="singleOpts">
+        <div class="label">장 수</div>
+        <div class="seg" id="pensionCountSeg">
+          <button data-v="1">1장</button><button data-v="3" class="on">3장</button><button data-v="5">5장</button>
+        </div>
+        <div class="label">조 고정</div>
+        <div class="seg" id="joSeg">
+          <button data-v="0" class="on">랜덤</button><button data-v="1">1조</button><button data-v="2">2조</button><button data-v="3">3조</button><button data-v="4">4조</button><button data-v="5">5조</button>
+        </div>
+      </div>
+
+      <div class="label">자리 고정 · 원하는 자리만 숫자로 고정</div>
+      <div class="digitFix" id="digitFix"></div>
+      <div class="fixedMeta"><span>랜덤으로 두면 그 자리는 무작위로 뽑아요</span><button class="textBtn" onclick="clearDigits()">전부 랜덤으로</button></div>
+
+      <div class="label">옵션</div>
+      <label class="toggleRow">
+        <input type="checkbox" id="avoidSimple" checked>
+        <span><b>단순 배열 피하기</b>
+        <p>111111 같은 같은 숫자 반복, 123456·654321 같은 순서 배열, 121212 같은 반복 패턴은 피해서 뽑아요. 외우기 쉬운 번호는 다른 사람도 많이 고르거든요.</p></span>
+      </label>
+
+      <div style="height:14px"></div>
+      <button class="cta2" onclick="genPension()">🍀 번호 생성하기</button>
+    </div>
+
+    <div class="resultCard">
+      <div class="resultHead"><b>생성된 번호</b><span id="pensionMeta">아직 생성 전</span></div>
+      <div id="pensionResults"><div class="empty">방식과 고정 자리를 고르고<br><b>번호 생성하기</b>를 눌러보세요.</div></div>
+      <div class="actions" id="pensionActions" style="display:none">
+        <button onclick="genPension()">↻ 다시 뽑기</button>
+        <button onclick="copyPension()">번호 복사하기</button>
+      </div>
+    </div>
+  </section>
+
+  <div style="height:12px"></div>
+  <div class="note"><b>재미로만 즐겨주세요.</b> 이 생성기는 무작위로 번호를 섞어 보여줄 뿐, 당첨을 예측하거나 확률을 높여주지 않아요. 복권은 정해진 예산 안에서만, 가볍게 즐기는 게 좋아요. 실제 구매와 당첨 확인은 동행복권 공식 채널에서 해주세요.</div>
+  <footer>모든 번호는 이 기기 안에서 생성돼요 · 서버로 전송되지 않아요</footer>
+</div>
+<div class="toast" id="toast">복사했어요</div>
+
+<script>
+var lottoCount=3, fixedNums=[], lastLotto=[];
+var pensionMode='single', pensionCount=3, joFixed=0, digitFixed=[null,null,null,null,null,null], lastPension=[];
+
+function switchTab(t){
+  document.getElementById('tab-lotto').setAttribute('aria-selected', t==='lotto');
+  document.getElementById('tab-pension').setAttribute('aria-selected', t==='pension');
+  document.getElementById('panel-lotto').classList.toggle('active', t==='lotto');
+  document.getElementById('panel-pension').classList.toggle('active', t==='pension');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function segBind(id, cb){
+  var el=document.getElementById(id);
+  el.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    el.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on'); cb(b.dataset.v);
+  });
+}
+segBind('lottoCountSeg',function(v){lottoCount=parseInt(v,10)});
+segBind('pensionModeSeg',function(v){pensionMode=v; document.getElementById('singleOpts').style.display=(v==='set'?'none':'block')});
+segBind('pensionCountSeg',function(v){pensionCount=parseInt(v,10)});
+segBind('joSeg',function(v){joFixed=parseInt(v,10)});
+
+function colorClass(n){ return n<=10?'c1':n<=20?'c2':n<=30?'c3':n<=40?'c4':'c5'; }
+function ballClass(n){ return n<=10?'b1':n<=20?'b2':n<=30?'b3':n<=40?'b4':'b5'; }
+
+/* build 1-45 grid */
+(function(){
+  var g=document.getElementById('grid45'), html='';
+  for(var i=1;i<=45;i++){ html+='<button class="nbtn '+colorClass(i)+'" data-n="'+i+'" onclick="toggleFixed('+i+',this)">'+i+'</button>'; }
+  g.innerHTML=html;
+})();
+function toggleFixed(n,btn){
+  var idx=fixedNums.indexOf(n);
+  if(idx>=0){ fixedNums.splice(idx,1); btn.classList.remove('sel'); }
+  else{
+    if(fixedNums.length>=5){ showToast('고정 번호는 최대 5개까지예요'); return; }
+    fixedNums.push(n); btn.classList.add('sel');
+  }
+  document.getElementById('fixedCount').textContent='선택 '+fixedNums.length+' / 5개';
+}
+function clearFixed(){
+  fixedNums=[];
+  document.querySelectorAll('#grid45 .nbtn').forEach(function(b){b.classList.remove('sel')});
+  document.getElementById('fixedCount').textContent='선택 0 / 5개';
+}
+
+/* lotto logic */
+function randInt(max){ return Math.floor(Math.random()*max); }
+function sampleCombo(){
+  var pool=[]; for(var i=1;i<=45;i++){ if(fixedNums.indexOf(i)<0) pool.push(i); }
+  var nums=fixedNums.slice();
+  while(nums.length<6){
+    var k=randInt(pool.length); nums.push(pool[k]); pool.splice(k,1);
+  }
+  return nums.sort(function(a,b){return a-b});
+}
+function maxRun(nums){
+  var best=1,cur=1;
+  for(var i=1;i<nums.length;i++){ if(nums[i]===nums[i-1]+1){cur++; if(cur>best)best=cur;} else cur=1; }
+  return best;
+}
+function shareScore(nums){
+  var s=0;
+  var low=nums.filter(function(n){return n<=31}).length;
+  if(low>=5) s+=3; else if(low===4) s+=1;
+  if(maxRun(nums)>=3) s+=3; else if(maxRun(nums)===2) s+=0;
+  var decades={}; nums.forEach(function(n){var d=Math.floor((n-1)/10); decades[d]=(decades[d]||0)+1;});
+  var maxD=Math.max.apply(null,Object.values(decades)); if(maxD>=4) s+=2;
+  if(nums.join(',')==='1,2,3,4,5,6') s+=10;
+  return s;
+}
+function genLotto(){
+  var avoid=document.getElementById('avoidShare').checked;
+  lastLotto=[]; var seen={};
+  for(var g=0; g<lottoCount; g++){
+    var best=null, bestScore=Infinity;
+    for(var t=0; t<120; t++){
+      var c=sampleCombo(); var key=c.join(',');
+      if(seen[key]) continue;
+      var sc=avoid?shareScore(c):0;
+      if(sc<bestScore){ best=c; bestScore=sc; }
+      if(!avoid || sc===0) break;
+    }
+    if(!best) best=sampleCombo();
+    seen[best.join(',')]=1; lastLotto.push(best);
+  }
+  var labels=['A','B','C','D','E'], html='';
+  lastLotto.forEach(function(nums,i){
+    html+='<div class="gameRow"><div class="glabel">'+labels[i]+'</div><div class="balls">';
+    nums.forEach(function(n,j){
+      var isF=fixedNums.indexOf(n)>=0;
+      html+='<div class="ball '+ballClass(n)+'" style="animation-delay:'+(i*70+j*45)+'ms">'+n+(isF?'<small>고정</small>':'')+'</div>';
+    });
+    html+='</div></div>';
+  });
+  document.getElementById('lottoResults').innerHTML=html;
+  document.getElementById('lottoMeta').textContent=lottoCount+'게임 · 고정 '+fixedNums.length+'개'+(avoid?' · 겹침 줄이기 켜짐':'');
+  document.getElementById('lottoActions').style.display='flex';
+}
+function copyLotto(){
+  if(!lastLotto.length) return;
+  var labels=['A','B','C','D','E'];
+  var txt=lastLotto.map(function(n,i){return labels[i]+'게임: '+n.join(', ')}).join('\n');
+  copyText(txt);
+}
+
+/* pension */
+(function(){
+  var el=document.getElementById('digitFix'), html='';
+  var names=['첫째','둘째','셋째','넷째','다섯째','여섯째'];
+  for(var i=0;i<6;i++){
+    html+='<div><label>'+names[i]+' 자리</label><select data-i="'+i+'" onchange="setDigit('+i+',this.value)"><option value="">랜덤</option>';
+    for(var d=0;d<=9;d++) html+='<option value="'+d+'">'+d+'</option>';
+    html+='</select></div>';
+  }
+  el.innerHTML=html;
+})();
+function setDigit(i,v){ digitFixed[i]=(v===''?null:parseInt(v,10)); }
+function clearDigits(){
+  digitFixed=[null,null,null,null,null,null];
+  document.querySelectorAll('#digitFix select').forEach(function(s){s.value='';});
+}
+function isSimple(digits){
+  var s=digits.join('');
+  if(/^(\d)\1{5}$/.test(s)) return true;
+  if(s==='123456'||s==='654321'||s==='012345'||s==='543210') return true;
+  if(/^(\d\d)\1\1$/.test(s)) return true;
+  if(/^(\d)\d\1\d\1\d$/.test(s)) return true;
+  var asc=true,desc=true;
+  for(var i=1;i<6;i++){ if(digits[i]!==digits[i-1]+1) asc=false; if(digits[i]!==digits[i-1]-1) desc=false; }
+  if(asc||desc) return true;
+  return false;
+}
+function genDigits(avoid){
+  for(var t=0;t<200;t++){
+    var d=[];
+    for(var i=0;i<6;i++){ d.push(digitFixed[i]!==null?digitFixed[i]:randInt(10)); }
+    if(avoid && isSimple(d)) continue;
+    return d;
+  }
+  var d2=[]; for(var j=0;j<6;j++){ d2.push(digitFixed[j]!==null?digitFixed[j]:randInt(10)); }
+  return d2;
+}
+function genPension(){
+  var avoid=document.getElementById('avoidSimple').checked;
+  lastPension=[];
+  if(pensionMode==='set'){
+    var d=genDigits(avoid);
+    for(var jo=1;jo<=5;jo++) lastPension.push({jo:jo,digits:d});
+  }else{
+    var seen={};
+    for(var k=0;k<pensionCount;k++){
+      var jo=joFixed>0?joFixed:(randInt(5)+1);
+      var dd=genDigits(avoid), key=jo+'-'+dd.join(''), guard=0;
+      while(seen[key] && guard<50){ dd=genDigits(avoid); key=jo+'-'+dd.join(''); guard++; }
+      seen[key]=1; lastPension.push({jo:jo,digits:dd});
+    }
+  }
+  var html='';
+  lastPension.forEach(function(t){
+    html+='<div class="ticket"><div class="ticketTop"><span>연금복권 720+</span><span>'+(pensionMode==='set'?'세트':'낱장')+'</span></div><div class="pnum"><div class="jo">'+t.jo+'조</div>';
+    t.digits.forEach(function(d){ html+='<div class="dig">'+d+'</div>'; });
+    html+='</div></div>';
+  });
+  document.getElementById('pensionResults').innerHTML=html;
+  document.getElementById('pensionMeta').textContent=(pensionMode==='set'?'세트 5장':pensionCount+'장')+(avoid?' · 단순 배열 피하기 켜짐':'');
+  document.getElementById('pensionActions').style.display='flex';
+}
+function copyPension(){
+  if(!lastPension.length) return;
+  var txt=lastPension.map(function(t){return t.jo+'조 '+t.digits.join('')}).join('\n');
+  copyText(txt);
+}
+function copyText(txt){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){showToast('번호를 복사했어요')},function(){showToast('복사에 실패했어요')});
+  }else{ showToast('이 기기에서는 복사가 안 돼요'); }
+}
+var toastTimer=null;
+function showToast(msg){
+  var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('show')},1800);
+}
+</script>
+</body>
+</html>
