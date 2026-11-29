@@ -607,11 +607,11 @@
           if (!state.yesiArmed && state.jellySpins === 0) setBanner("시작 버튼을 눌러보세요!");
         }, holdMs);
       }
-      function applyBetBulbs() { // 베팅이 클수록 릴 테두리 전구가 많이 켜진다 (오락실 방식)
-        var per = [2, 4, 5, 7, 9][state.betIdx] || 2;
+      function applyBetBulbs() { // 베팅이 클수록 테두리 전구가 양쪽 끝에서 안쪽으로 한 쌍씩 더 켜진다
+        var pairs = state.betIdx + 1; // 베팅 단계마다 양쪽에 한 개씩 추가
         ["bulbsTop", "bulbsBottom"].forEach(function (id) {
           var bs = $(id).children;
-          for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", i < per);
+          for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", i < pairs || i >= bs.length - pairs);
         });
       }
       function setBulbs(mode) { // '', 'lit', 'chase' — ''는 베팅 전구 상태로 돌아간다
