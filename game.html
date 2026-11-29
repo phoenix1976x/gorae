@@ -535,7 +535,7 @@
         });
       }
 
-      /* ═══════════ 오디오: 칩튠 합성 ═══════════ */
+      /* ═══════════ 오디오: 악기풍 합성 ═══════════ */
       var AC = null, masterGain, musicBus, sfxBus, noiseBuf;
       var musicMode = "off", schedTimer = null, stepIdx = 0, nextStepTime = 0, muted = false;
 
@@ -545,7 +545,9 @@
         if (!Ctor) return;
         AC = new Ctor();
         masterGain = AC.createGain(); masterGain.gain.value = muted ? 0 : 0.9; masterGain.connect(AC.destination);
-        musicBus = AC.createGain(); musicBus.gain.value = 0.5; musicBus.connect(masterGain);
+        musicBus = AC.createGain(); musicBus.gain.value = 0.5;
+        var musicFilter = AC.createBiquadFilter(); musicFilter.type = "lowpass"; musicFilter.frequency.value = 5200; musicFilter.Q.value = 0.3;
+        musicBus.connect(musicFilter); musicFilter.connect(masterGain);
         sfxBus = AC.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(masterGain);
         noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.5, AC.sampleRate);
         var d = noiseBuf.getChannelData(0);
@@ -654,18 +656,17 @@
           if (barPos === 2 || barPos === 6) drumSnare(t);
           drumHat(t, barPos === 7);
           // 베이스: 매 스텝 루트↔옥타브로 통통 튀게
-          tone(step % 2 === 0 ? root : root + 12, t, 0.13, "triangle", 0.27, musicBus);
-          tone(step % 2 === 0 ? root : root + 12, t, 0.07, "square", 0.07, musicBus);
+          bassTone(step % 2 === 0 ? root : root + 12, t, 0.15);
           // 코드 아르페지오 반주 (캐논만 메이저 코드, 나머지는 마이너 코드)
           var arpIv = song.maj ? [0, 4, 7, 12] : [0, 3, 7, 12];
           var arpSeq = [0, 1, 2, 3, 2, 1, 2, 3];
-          tone(root + 24 + arpIv[arpSeq[barPos]], t, 0.11, "triangle", 0.075, musicBus);
+          softTone(root + 24 + arpIv[arpSeq[barPos]], t, 0.12, 0.085);
         } else if (mode === "jackpot") {
           var jl = JACK_LEAD[step % 32];
-          if (jl) tone(jl, t, 0.16, "square", 0.15, musicBus);
-          if (jl) tone(jl + 12, t, 0.1, "square", 0.05, musicBus);
+          if (jl) leadTone(jl, t, 0.17);
+          if (jl) softTone(jl + 12, t, 0.1, 0.04);
           var jr = JACK_ROOT[Math.floor(step / 4) % 8];
-          tone(step % 2 === 0 ? jr : jr + 7, t, 0.17, "triangle", 0.24, musicBus);
+          bassTone(step % 2 === 0 ? jr : jr + 7, t, 0.18);
           if (step % 2 === 0) drumKick(t);
           if (step % 8 === 2 || step % 8 === 6) drumSnare(t);
           drumHat(t, step % 8 === 7);
@@ -719,25 +720,65 @@
         src.connect(f); f.connect(g); g.connect(musicBus);
         src.start(t); src.stop(t + dur + 0.03);
       }
-      function leadTone(midi, t, dur) { // 비브라토가 걸리고 짧은 에코가 따라오는 리드
+      function softTone(midi, t, dur, vol) { // 부드럽게 뜯는 반주 한 음 (디튠 삼각파 + 로우패스)
         if (!AC || muted) return;
-        var o = AC.createOscillator(), g = AC.createGain();
-        var lfo = AC.createOscillator(), lg = AC.createGain();
         var fr = midiHz(midi);
-        o.type = "square"; o.frequency.setValueAtTime(fr, t);
-        lfo.type = "sine"; lfo.frequency.value = 5.6;
-        lg.gain.setValueAtTime(0, t);
-        lg.gain.linearRampToValueAtTime(fr * 0.007, t + 0.09); // 음이 붙은 뒤에 흔들리기 시작
-        lfo.connect(lg); lg.connect(o.frequency);
+        var f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1700; f.Q.value = 0.4;
+        var g = AC.createGain();
         g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(0.125, t + 0.008);
+        g.gain.linearRampToValueAtTime(vol, t + 0.012);
         g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        o.connect(g); g.connect(musicBus);
-        o.start(t); o.stop(t + dur + 0.05);
+        [0, 5].forEach(function (cents) {
+          var o = AC.createOscillator(); o.type = "triangle"; o.frequency.value = fr; o.detune.value = cents;
+          o.connect(f); o.start(t); o.stop(t + dur + 0.05);
+        });
+        f.connect(g); g.connect(musicBus);
+      }
+      function bassTone(midi, t, dur) { // 둥근 베이스 한 음 (사인+삼각, 낮은 로우패스)
+        if (!AC || muted) return;
+        var fr = midiHz(midi);
+        var f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 620; f.Q.value = 0.6;
+        var g = AC.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.30, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        var o1 = AC.createOscillator(); o1.type = "sine"; o1.frequency.value = fr;
+        var o2 = AC.createOscillator(); o2.type = "triangle"; o2.frequency.value = fr;
+        var g2 = AC.createGain(); g2.gain.value = 0.45;
+        o1.connect(f); o2.connect(g2); g2.connect(f);
+        f.connect(g); g.connect(musicBus);
+        o1.start(t); o1.stop(t + dur + 0.05); o2.start(t); o2.stop(t + dur + 0.05);
+      }
+      function leadTone(midi, t, dur) { // 따뜻한 리드: 삼각파 겹침 + 몸통 사인, 로우패스, 비브라토, 짧은 에코
+        if (!AC || muted) return;
+        var fr = midiHz(midi);
+        var f = AC.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 0.5;
+        f.frequency.setValueAtTime(2600, t);
+        f.frequency.exponentialRampToValueAtTime(1300, t + dur);
+        var g = AC.createGain();
+        var peak = 0.105;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(peak, t + 0.02);
+        g.gain.linearRampToValueAtTime(peak * 0.62, t + Math.min(0.09, dur * 0.4));
+        g.gain.setValueAtTime(peak * 0.62, t + Math.max(0.1, dur - 0.05));
+        g.gain.linearRampToValueAtTime(0.001, t + dur);
+        var lfo = AC.createOscillator(), lg = AC.createGain();
+        lfo.type = "sine"; lfo.frequency.value = 5.4;
+        lg.gain.setValueAtTime(0, t);
+        lg.gain.linearRampToValueAtTime(fr * 0.006, t + 0.1);
+        lfo.connect(lg);
+        [["triangle", 0, 1], ["triangle", 5, 0.6], ["sine", 0, 0.5]].forEach(function (cfg) {
+          var o = AC.createOscillator(); o.type = cfg[0]; o.frequency.value = fr; o.detune.value = cfg[1];
+          var og = AC.createGain(); og.gain.value = cfg[2];
+          lg.connect(o.frequency);
+          o.connect(og); og.connect(f);
+          o.start(t); o.stop(t + dur + 0.05);
+        });
+        f.connect(g); g.connect(musicBus);
         lfo.start(t); lfo.stop(t + dur + 0.05);
         var d = STEP_DUR.bgm; // 한 스텝·두 스텝 뒤에 작게 되울리는 에코
-        tone(midi, t + d, dur * 0.9, "square", 0.042, musicBus);
-        tone(midi, t + d * 2, dur * 0.9, "square", 0.018, musicBus);
+        softTone(midi, t + d, dur * 0.9, 0.035);
+        softTone(midi, t + d * 2, dur * 0.9, 0.016);
       }
 
       /* ── 효과음 ── */
