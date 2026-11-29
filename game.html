@@ -765,7 +765,7 @@
           var barPos = pos % 8;
           var root = song.roots[Math.floor(pos / 8) % 8];
           var lead = song.lead[pos];
-          if (lead) leadTone(lead, t, 0.19); // 비브라토 + 짧은 에코가 걸린 리드
+          if (lead) leadTone(lead, t, 0.19); // 비브라토가 걸린 리드
           // 드럼 비트: 네 박 킥 + 2·4박 스네어 + 매 스텝 하이햇 (마디 끝은 오픈햇)
           if (barPos % 2 === 0) drumKick(t);
           if (barPos === 7 && Math.floor(pos / 8) % 2 === 1) drumKick(t);
@@ -773,14 +773,9 @@
           drumHat(t, barPos === 7);
           // 베이스: 매 스텝 루트↔옥타브로 통통 튀게
           bassTone(step % 2 === 0 ? root : root + 12, t, 0.15);
-          // 코드 아르페지오 반주 (캐논만 메이저 코드, 나머지는 마이너 코드)
-          var arpIv = song.maj ? [0, 4, 7, 12] : [0, 3, 7, 12];
-          var arpSeq = [0, 1, 2, 3, 2, 1, 2, 3];
-          softTone(root + 24 + arpIv[arpSeq[barPos]], t, 0.12, 0.085);
         } else if (mode === "jackpot") {
           var jl = JACK_LEAD[step % 32];
           if (jl) leadTone(jl, t, 0.17);
-          if (jl) softTone(jl + 12, t, 0.1, 0.04);
           var jr = JACK_ROOT[Math.floor(step / 4) % 8];
           bassTone(step % 2 === 0 ? jr : jr + 7, t, 0.18);
           if (step % 2 === 0) drumKick(t);
@@ -892,9 +887,6 @@
         });
         f.connect(g); g.connect(musicBus);
         lfo.start(t); lfo.stop(t + dur + 0.05);
-        var d = STEP_DUR.bgm; // 한 스텝·두 스텝 뒤에 작게 되울리는 에코
-        softTone(midi, t + d, dur * 0.9, 0.035);
-        softTone(midi, t + d * 2, dur * 0.9, 0.016);
       }
 
       /* ── 효과음 ── */
