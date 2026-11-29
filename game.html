@@ -957,16 +957,35 @@
         tone(104, t, 0.07, "square", 0.18); tone(118, t + 0.07, 0.3, "square", 0.18); // 코인 투입 2톤
         noiseHit(t + 0.02, 0.05, 0.1, 3000, 2);
       }
-      function sfxTick(speedRatio) { // 릴 틱: 속도가 빠를수록 높고 짧게
+      function sfxTick(speedRatio) { // 릴 틱: 옛날 기계식 래칫이 걸리는 나무·금속 클릭 (속도가 빠를수록 살짝 높게)
         if (!AC) return; var t = AC.currentTime;
-        noiseHit(t, 0.025, 0.12, 2200 + speedRatio * 2600, 3);
-        tone(96 + Math.round(speedRatio * 10), t, 0.02, "square", 0.045);
+        var wob = 0.88 + Math.random() * 0.24; // 기계 특유의 불규칙함
+        noiseHit(t, 0.03, 0.22, (950 + speedRatio * 550) * wob, 1.1);
+        tone(57 + Math.round(speedRatio * 4), t, 0.03, "triangle", 0.1, sfxBus, 52);
       }
-      function sfxClunk(i) { // 철컥 정지음
+      function sfxReelStart() { // 시작: 레버 철컥 + 모터가 물리는 소리
+        if (!AC || muted) return; var t = AC.currentTime;
+        noiseHit(t, 0.05, 0.3, 700, 1);
+        tone(38, t, 0.18, "triangle", 0.4, sfxBus, 29);
+        noiseHit(t + 0.07, 0.04, 0.2, 1250, 1.4);
+        var o = AC.createOscillator(); o.type = "sawtooth";
+        o.frequency.setValueAtTime(82, t + 0.03);
+        o.frequency.exponentialRampToValueAtTime(138, t + 0.3);
+        var f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 320;
+        var g = AC.createGain();
+        g.gain.setValueAtTime(0, t + 0.03);
+        g.gain.linearRampToValueAtTime(0.05, t + 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+        o.connect(f); f.connect(g); g.connect(sfxBus);
+        o.start(t + 0.03); o.stop(t + 0.42);
+      }
+      function sfxClunk(i) { // 정지: 솔레노이드 철컥 + 묵직한 쿵 + 스프링 잔향
         if (!AC) return; var t = AC.currentTime;
-        tone(45 - i, t, 0.16, "triangle", 0.5, sfxBus, 30);
-        noiseHit(t, 0.06, 0.28, 900, 1);
-        noiseHit(t + 0.015, 0.03, 0.16, 3400, 2);
+        noiseHit(t, 0.045, 0.32, 780, 1);
+        tone(45 - i, t, 0.17, "triangle", 0.52, sfxBus, 29);
+        noiseHit(t + 0.028, 0.03, 0.15, 2500, 2);
+        tone(112, t + 0.012, 0.085, "sine", 0.032, sfxBus);
+        tone(119, t + 0.012, 0.06, "sine", 0.018, sfxBus);
       }
       function sfxCoinBurst() {
         if (!AC) return; var t = AC.currentTime;
@@ -2175,6 +2194,7 @@
           state.jellySpins--;
         }
         state.spinning = true; spinCycle = true; state.lastWin = 0; clearWinMarks(); render();
+        sfxReelStart();
         sfxButton();
         setBulbs("");
         $("reelFrame").classList.remove("tension");
