@@ -32,6 +32,14 @@
       }
       #flash.go { animation: flashAnim .45s ease-out; }
       @keyframes flashAnim { 0% { opacity: 0; } 18% { opacity: .55; } 100% { opacity: 0; } }
+      #flash.go.lv2 { animation: flashAnim2 .6s ease-out; }
+      @keyframes flashAnim2 { 0% { opacity: 0; } 15% { opacity: .75; } 45% { opacity: .15; } 65% { opacity: .6; } 100% { opacity: 0; } }
+      #flash.go.lv3 { animation: flashAnim3 .85s ease-out; }
+      @keyframes flashAnim3 { 0% { opacity: 0; } 12% { opacity: .9; } 35% { opacity: .2; } 55% { opacity: .85; } 75% { opacity: .3; } 100% { opacity: 0; } }
+      .cabinet.shake { animation: cabinetShake .5s ease-in-out; }
+      @keyframes cabinetShake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-3px, 1px); } 40% { transform: translate(3px, -1px); } 60% { transform: translate(-2px, 0); } 80% { transform: translate(2px, 0); } }
+      .cabinet.shake-big { animation: cabinetShakeBig .8s ease-in-out; }
+      @keyframes cabinetShakeBig { 0%, 100% { transform: translate(0, 0) rotate(0); } 15% { transform: translate(-6px, 2px) rotate(-.4deg); } 35% { transform: translate(6px, -2px) rotate(.4deg); } 55% { transform: translate(-5px, 1px); } 75% { transform: translate(4px, -1px); } }
 
       .cabinet {
         position: relative; z-index: 1;
@@ -195,6 +203,8 @@
         font-family: inherit; font-size: 30px; line-height: 1;
         box-shadow: 0 3px 0 #9c5c00, 0 5px 12px rgba(0,0,0,.3);
       }
+      .auto-btn { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; }
+      .auto-btn.on { background: linear-gradient(180deg, #ff9a5a, #f0563a); border-color: #ffd9a0; color: #ffffff; box-shadow: 0 3px 0 #8f2318, 0 0 14px rgba(240, 86, 58, .55); }
       .bet-step-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #9c5c00; }
       .bet-step-btn:disabled { opacity: .4; box-shadow: 0 3px 0 #052544; background: linear-gradient(180deg, #103d63, #0a2a4a); border-color: #2b6ea6; color: #9fcbe8; }
       .bet-display {
@@ -383,6 +393,7 @@
           <button class="bet-step-btn" id="betMinus" type="button" aria-label="베팅 금액 내리기">−</button>
           <div class="bet-display" id="betDisplay" aria-label="현재 베팅 금액"><span class="bet-num" id="betVal">100</span><small>점</small></div>
           <button class="bet-step-btn" id="betPlus" type="button" aria-label="베팅 금액 올리기">+</button>
+          <button class="bet-step-btn auto-btn" id="autoBtn" type="button" aria-pressed="false" aria-label="자동 게임 켜기/끄기">자동</button>
         </div>
         <button class="refill-btn" id="refillBtn" type="button" hidden>점수 리필<small>100,000점으로 다시 채우기</small></button>
         <div class="foot">실제 돈이 오가지 않는 가상 점수 게임이에요. 당첨 배당은 베팅 금액에 비례해요. 당첨은 가로 4줄 + 대각선 2줄, 왼쪽부터 3개 이상 일치.</div>
@@ -963,16 +974,17 @@
         if (reducedMotion) { count = Math.min(count, 6); power = Math.min(power, 0.5); }
         fountains.push({ x: x, y: y, left: count, power: power });
       }
-      function fountainCount(amount) { // 당첨이 클수록 코인이 많다
+      function fountainCount(amount) { // 당첨이 클수록 코인이 많다 (상한도 단계별로 커진다)
         var base = amount / betMult();
-        return Math.max(10, Math.min(72, Math.round(10 + base * 0.045)));
+        var cap = base >= JACKPOT_WIN ? 150 : base >= BIG_WIN ? 110 : 72;
+        return Math.max(10, Math.min(cap, Math.round(10 + base * 0.045)));
       }
       function fountainPower(amount) { // 당첨이 클수록 높이 솟는다
         var base = amount / betMult();
-        return 0.45 + Math.min(0.75, base / 2500);
+        return 0.45 + Math.min(base >= JACKPOT_WIN ? 1.0 : 0.75, base / 2500);
       }
       function spawnFountainCoin(f) {
-        if (particles.length > 430) return;
+        if (particles.length > 640) return;
         var spread = 1.2 + f.power * 1.6;
         particles.push({
           kind: "coin", settled: false, bin: -1, layer: 0, flat: 1,
@@ -1022,9 +1034,19 @@
         var rc = el.getBoundingClientRect();
         return { x: rc.left + rc.width / 2, y: rc.top + rc.height / 2 };
       }
-      function flashScreen() {
+      function flashScreen(level) {
         if (reducedMotion) return;
-        var f = $("flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
+        var f = $("flash");
+        f.classList.remove("go", "lv2", "lv3"); void f.offsetWidth;
+        f.classList.add("go");
+        if (level === 2) f.classList.add("lv2");
+        else if (level >= 3) f.classList.add("lv3");
+      }
+      function shakeCabinet(big) {
+        if (reducedMotion) return;
+        var c = $("cabinet");
+        c.classList.remove("shake", "shake-big"); void c.offsetWidth;
+        c.classList.add(big ? "shake-big" : "shake");
       }
 
       /* ═══════════ 생물 이벤트 연출 ═══════════
@@ -1208,7 +1230,7 @@
           { transform: "translate(" + dx + "px, " + dy + "px) scale(" + sc + ") rotate(0deg)", opacity: 1 }
         ], { duration: 640 + intensity * 180, easing: "cubic-bezier(.5, 0, .92, .4)", fill: "forwards" });
         // ── 충돌 순간 ──
-        sfxImpact(intensity); flashScreen();
+        sfxImpact(intensity); flashScreen(intensity);
         if (navigator.vibrate) navigator.vibrate(intensity === 3 ? [55, 40, 95] : [65]);
         var cab = $("cabinet");
         var shakeCls = intensity === 3 ? "shake-mega" : "shake-hard";
@@ -1772,7 +1794,7 @@
         } else {
           state.jellySpins--;
         }
-        state.spinning = true; state.lastWin = 0; clearWinMarks(); render();
+        state.spinning = true; spinCycle = true; state.lastWin = 0; clearWinMarks(); render();
         sfxButton();
         setBulbs("");
         $("reelFrame").classList.remove("tension");
@@ -1866,7 +1888,7 @@
             await playCreatureEvent("jellyfish", bigWinAt, result);
             state.eventPlaying = false; render();
           }
-          sfxFanfare(true); flashScreen();
+          sfxFanfare(true); flashScreen(2);
           setBulbs("lit");
           setBanner("해파리 타임 돌입! 무료 게임 5회 · 당첨 2배!", "jelly", 3000);
           var jc = reelCellCenter(1, 1);
@@ -1875,8 +1897,17 @@
         }
         render();
 
+        spinCycle = false;
         // 해파리 타임 무료 게임 연속 진행
         if (state.jellySpins > 0) { await wait(900); if (!state.bursting) doSpin(); }
+        // 자동 모드 연속 진행
+        else if (autoOn) {
+          await wait(700);
+          if (autoOn && !state.bursting) {
+            if (state.score >= curBet()) doSpin();
+            else setAuto(false);
+          }
+        }
       }
 
       async function payOut(amount, result) {
@@ -1886,7 +1917,7 @@
         // 소액: 당첨 릴에서 코인 분수가 솟고, 쌓이는 동안 점수·당첨 카운터가 롤링된다
         if (amount < bigAt) {
           var scoreFrom = state.score;
-          if (amount >= 300 * betMult()) { sfxFanfare(false); flashScreen(); }
+          if (amount >= 300 * betMult()) { sfxFanfare(false); flashScreen(1); }
           else sfxCoinBurst();
           setBulbs("lit");
           var names = result.wins.map(function (w) { return SYMBOLS[w.sym].name + " " + w.count + "개"; }).join(" · ");
@@ -1903,17 +1934,19 @@
         state.memory += amount;
         state.bursting = true; render();
         var isJackpot = amount >= jackpotAt;
+        shakeCabinet(isJackpot);
         if (isJackpot) {
           $("jackpotSub").textContent = "잭팟 " + fmt(amount) + "점!";
           $("jackpotOverlay").classList.add("show");
-          flashScreen();
+          flashScreen(3);
         }
         setMusicMode(isJackpot ? "jackpot" : "bgm");
         if (!isJackpot) sfxFanfare(true);
         setBulbs("chase");
         setBanner(isJackpot ? "대박!! 메모리 연타가 시작됩니다!" : "연타! 메모리에 쌓인 점수가 터집니다!", isJackpot ? "big" : "yesi");
         coinFountain(anchor.x, anchor.y, fountainCount(amount), fountainPower(amount));
-        await rollCounters({ winFrom: 0, winTo: amount, dur: 1500 }); // 첫 분수가 쌓이는 동안 당첨 카운터 롤링
+        burstAt(anchor.x, anchor.y, ["#ffd34d", "#ff9de2", "#37e0ff", "#8dffa8"], isJackpot ? 46 : 28);
+        await rollCounters({ winFrom: 0, winTo: amount, dur: 1500 + Math.min(1200, Math.round(amount / betMult() * 0.3)) }); // 첫 분수가 쌓이는 동안 당첨 카운터 롤링
         state.lastWin = amount;
         render();
         await wait(350);
@@ -1925,8 +1958,8 @@
           sfxCoinBurst();
           var rc = reelCellCenter(Math.floor(Math.random() * 4), Math.floor(Math.random() * 3));
           coinFountain(rc.x, rc.y, 9 + Math.round(fountainCount(amount) / 7), 0.5 + fountainPower(amount) * 0.35);
-          burstAt(rc.x, rc.y, ["#ffd34d", "#ff9de2", "#37e0ff", "#8dffa8"], 16);
-          if (burstNo % 3 === 0) flashScreen();
+          burstAt(rc.x, rc.y, ["#ffd34d", "#ff9de2", "#37e0ff", "#8dffa8"], 16 + Math.min(44, Math.round(amount / betMult() / 60)));
+          if (burstNo % 3 === 0) flashScreen(isJackpot ? 3 : 2);
           setBanner("연타 " + burstNo + "타! +" + fmt(chunk) + "점 (남은 메모리 " + fmt(state.memory) + "점)", isJackpot ? "big" : "yesi");
           render();
           var chunkFrom = state.score;
@@ -1946,6 +1979,18 @@
 
       /* ═══════════ 버튼 ═══════════ */
       spinBtn.addEventListener("click", function () { doSpin(); });
+      var autoOn = false, spinCycle = false;
+      function setAuto(on) {
+        autoOn = on;
+        var b = $("autoBtn");
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      $("autoBtn").addEventListener("click", function () {
+        initAudio(); sfxButton();
+        setAuto(!autoOn);
+        if (autoOn && !spinCycle && !state.bursting && state.jellySpins === 0) doSpin();
+      });
       function selectBet(idx) {
         if (state.spinning || state.bursting) return;
         if (idx < 0 || idx >= BET_LEVELS.length) return;
@@ -1979,9 +2024,9 @@
       var spinSide = "left";
       try { spinSide = localStorage.getItem("gorae_spin_side") === "right" ? "right" : "left"; } catch (e) {}
       function applySpinSide() {
-        var row = $("controlRow"), btn = $("spinBtn");
-        if (spinSide === "left") row.insertBefore(btn, $("betMinus"));
-        else row.appendChild(btn);
+        var row = $("controlRow"), btn = $("spinBtn"), ab = $("autoBtn"), minus = $("betMinus");
+        if (spinSide === "left") { row.insertBefore(btn, minus); row.insertBefore(ab, minus); }
+        else { row.appendChild(ab); row.appendChild(btn); }
         $("spinSideBtn").classList.toggle("to-right", spinSide === "right");
       }
       applySpinSide();
