@@ -133,7 +133,9 @@
       .bulbs { position: absolute; display: flex; justify-content: space-between; pointer-events: none; }
       .bulbs.top { top: -7px; left: 18px; right: 18px; }
       .bulbs.bottom { bottom: -7px; left: 18px; right: 18px; }
-      .bulb { width: 11px; height: 11px; border-radius: 50%; background: #31597c; box-shadow: inset 0 0 3px rgba(0,0,0,.6); }
+      .bulbs.left { left: -7px; top: 18px; bottom: 18px; flex-direction: column; }
+      .bulbs.right { right: -7px; top: 18px; bottom: 18px; flex-direction: column; }
+      .bulb { width: 13px; height: 13px; border-radius: 50%; background: #31597c; box-shadow: inset 0 0 3px rgba(0,0,0,.6); }
       .bulbs.lit .bulb { background: #ffd34d; box-shadow: 0 0 9px 2px rgba(255, 211, 77, .75); }
       .bulbs.lit .bulb:nth-child(even) { background: #37e0ff; box-shadow: 0 0 9px 2px rgba(55, 224, 255, .7); }
       .bulbs.chase .bulb { animation: chase .36s steps(2) infinite; }
@@ -398,6 +400,8 @@
       <section class="reel-frame" id="reelFrame" aria-label="릴">
         <div class="bulbs top" id="bulbsTop"></div>
         <div class="bulbs bottom" id="bulbsBottom"></div>
+        <div class="bulbs left" id="bulbsLeft"></div>
+        <div class="bulbs right" id="bulbsRight"></div>
         <div class="reels" id="reels"></div>
         <svg id="paylineSvg" aria-hidden="true"></svg>
         <div class="jackpot-overlay" id="jackpotOverlay">
@@ -439,7 +443,7 @@
       <div class="modal-card">
         <h2 id="helpTitle">게임 방법 · 배당표</h2>
         <p>게임은 100,000점으로 시작해요. 시작 버튼을 누를 때마다 현재 <b>베팅 금액</b>만큼 차감돼요. 릴 4개가 순서대로 멈추고, 6개 라인(가로 4줄·대각선 2줄)에서 왼쪽부터 같은 심볼 3개 이상이 맞으면 당첨이에요.</p>
-        <p><b>베팅</b> — −/+ 버튼으로 100·200·300·500·1,000점 단계를 오르내릴 수 있어요. 지금 베팅 금액은 −와 + 사이에 표시돼요. 당첨 배당은 베팅 금액에 비례해서 커지고(베팅 1,000점이면 배당표의 10배), 남은 점수가 베팅보다 적으면 시작할 수 없어요.</p>
+        <p><b>베팅</b> — −/+ 버튼으로 100점 단위로 2,000점까지 오르내릴 수 있어요. 베팅을 올릴 때마다 릴 테두리 전구가 양쪽 끝에서 안쪽으로 하나씩 더 켜지고, 베팅 금액은 켜진 전구 수 × 100점이에요. 당첨 배당은 베팅 금액에 비례해서 커지고(베팅 2,000점이면 배당표의 20배), 남은 점수가 베팅보다 적으면 시작할 수 없어요.</p>
         <p><b>리필</b> — 남은 점수가 최소 베팅(100점)보다 적어지면 리필 버튼이 나타나고, 누르면 100,000점으로 무료로 다시 채워져요.</p>
         <p><b>미니게임</b> — 일반 게임에서 당첨되면 큰수·작은수 미니게임 창이 열려요. 당첨금을 걸고 나오는 숫자 1~10이 작은수(1~5)인지 큰수(6~10)인지 맞히면 2배, 틀리면 건 금액을 잃어요. 최대 5연속까지 도전할 수 있고, 언제든 그냥 받을 수 있어요.</p>
         <h3>배당표 (베팅 100점 기준 · 베팅에 비례)</h3>
@@ -495,7 +499,7 @@
         [0, 0, 0, 0], [1, 1, 1, 1], [2, 2, 2, 2], [3, 3, 3, 3],
         [0, 1, 2, 3], [3, 2, 1, 0]
       ];
-      var BET_LEVELS = [100, 200, 300, 500, 1000], START_SCORE = 100000, BURST_CHUNK = 500;
+      var BET_LEVELS = (function () { var a = []; for (var i = 1; i <= 20; i++) a.push(i * 100); return a; })(), START_SCORE = 100000, BURST_CHUNK = 500;
       var BIG_WIN = 1000, JACKPOT_WIN = 3000; // 베팅 100점 기준, 실제 판정은 베팅 배율만큼 비례
 
       var state = {
@@ -506,7 +510,7 @@
       };
       function curBet() { return BET_LEVELS[state.betIdx]; }
       function yesiProb() { // 예시 확률: 기본 0.26, 베팅이 클수록 대박 예고 확률을 조금씩 올린다
-        var f = [1, 1.08, 1.16, 1.26, 1.35][state.betIdx] || 1;
+        var f = 1 + 0.35 * (state.betIdx / (BET_LEVELS.length - 1));
         return Math.min(0.4, 0.26 * f);
       }
       function betMult() { return curBet() / 100; }
@@ -561,9 +565,9 @@
           prevFinal.push(col);
         }
         // 전구
-        ["bulbsTop", "bulbsBottom"].forEach(function (id) {
+        ["bulbsTop", "bulbsBottom", "bulbsLeft", "bulbsRight"].forEach(function (id) {
           var box = $(id);
-          for (var i = 0; i < 9; i++) { var b = document.createElement("span"); b.className = "bulb"; box.appendChild(b); }
+          for (var i = 0; i < 5; i++) { var b = document.createElement("span"); b.className = "bulb"; box.appendChild(b); }
         });
         buildPaytable();
       })();
@@ -607,16 +611,28 @@
           if (!state.yesiArmed && state.jellySpins === 0) setBanner("시작 버튼을 눌러보세요!");
         }, holdMs);
       }
-      function applyBetBulbs() { // 베팅이 클수록 테두리 전구가 양쪽 끝에서 안쪽으로 한 쌍씩 더 켜진다
-        var pairs = state.betIdx + 1; // 베팅 단계마다 양쪽에 한 개씩 추가
-        ["bulbsTop", "bulbsBottom"].forEach(function (id) {
+      var BULB_SEQ = (function () { // 전구가 켜지는 순서: 네 변 모두 양쪽 끝에서 안쪽으로
+        var seq = [], edges = ["bulbsTop", "bulbsBottom", "bulbsLeft", "bulbsRight"];
+        for (var ring = 0; ring < 3; ring++) {
+          edges.forEach(function (id) {
+            if (ring < 2) { seq.push([id, ring]); seq.push([id, 4 - ring]); }
+            else seq.push([id, 2]);
+          });
+        }
+        return seq;
+      })();
+      function applyBetBulbs() { // 베팅 100점당 전구 1개 — 켜진 전구 수 x 100점이 베팅 금액이다
+        var lit = state.betIdx + 1, on = {};
+        for (var i = 0; i < lit && i < BULB_SEQ.length; i++) on[BULB_SEQ[i][0] + ":" + BULB_SEQ[i][1]] = true;
+        ["bulbsTop", "bulbsBottom", "bulbsLeft", "bulbsRight"].forEach(function (id) {
           var bs = $(id).children;
-          for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", i < pairs || i >= bs.length - pairs);
+          for (var j = 0; j < bs.length; j++) bs[j].classList.toggle("on", !!on[id + ":" + j]);
         });
       }
       function setBulbs(mode) { // '', 'lit', 'chase' — ''는 베팅 전구 상태로 돌아간다
-        ["bulbsTop", "bulbsBottom"].forEach(function (id) {
-          $(id).className = "bulbs " + (id === "bulbsTop" ? "top " : "bottom ") + mode;
+        [["bulbsTop", "top"], ["bulbsBottom", "bottom"], ["bulbsLeft", "left"], ["bulbsRight", "right"]].forEach(function (pr) {
+          var id = pr[0];
+          $(id).className = "bulbs " + pr[1] + " " + mode;
           if (mode) { var bs = $(id).children; for (var i = 0; i < bs.length; i++) bs[i].classList.remove("on"); }
         });
         if (!mode) applyBetBulbs();
