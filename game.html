@@ -1259,27 +1259,30 @@
         ]);
       }
 
-      /* ── 상어: 제자리에서 입 벌리고 무는 시늉 (충돌·흔들림 없음) ── */
+      /* ── 상어: 돌진해 들어와 물어뜯는다 (물 때마다 작은 흔들림) ── */
       async function eventShark(anchor, intensity) {
         var hero = makeHero("shark", anchor.x, anchor.y, anchor.size);
-        var target = 1.65 + intensity * 0.22;
+        var target = 1.7 + intensity * 0.25;
+        // 옆에서 빠르게 돌진해 들어온다
         await animTo(hero, [
-          { transform: "scale(.55) rotate(-4deg)", opacity: 0 },
-          { transform: "scale(" + target + ") rotate(0deg)", opacity: 1 }
-        ], { duration: 280, easing: "ease-out", fill: "forwards" });
-        var chomps = 1 + intensity, i;
+          { transform: "translate(-70px, 10px) scale(.5) rotate(-7deg)", opacity: 0 },
+          { transform: "translate(0px, 0px) scale(" + target + ") rotate(0deg)", opacity: 1 }
+        ], { duration: 240, easing: "ease-out", fill: "forwards" });
+        var chomps = 2 + intensity, i;
         for (i = 0; i < chomps; i++) {
           sfxChomp();
-          burstAt(anchor.x + anchor.size * 0.4, anchor.y, ["#ffffff", "#bdefff"], 5 + intensity * 2);
+          shakeCabinet(false); // 물 때마다 화면이 작게 흔들린다
+          burstAt(anchor.x + anchor.size * 0.45, anchor.y - anchor.size * 0.1, ["#ffffff", "#bdefff"], 8 + intensity * 3);
+          burstAt(anchor.x + anchor.size * 0.45, anchor.y + anchor.size * 0.25, ["#ffffff", "#bdefff"], 6 + intensity * 2);
           await animTo(hero, [
             { transform: "scale(" + target + ") rotate(0deg) scaleY(1)" },
-            { transform: "scale(" + target * 1.16 + ") rotate(-3.5deg) scaleY(.8)", offset: 0.38 },
-            { transform: "scale(" + target * 0.95 + ") rotate(1.5deg) scaleY(1.06)", offset: 0.62 },
+            { transform: "scale(" + target * 1.22 + ") rotate(-4deg) scaleY(.78)", offset: 0.35 },
+            { transform: "scale(" + target * 0.94 + ") rotate(2deg) scaleY(1.07)", offset: 0.62 },
             { transform: "scale(" + target + ") rotate(0deg) scaleY(1)" }
-          ], { duration: 300, easing: "ease-in-out", fill: "forwards" });
-          await wait(70);
+          ], { duration: 290, easing: "ease-in-out", fill: "forwards" });
+          await wait(60);
         }
-        await animTo(hero, [{ opacity: 1 }, { opacity: 0, transform: "scale(" + target * 0.9 + ")" }], { duration: 260, fill: "forwards" });
+        await animTo(hero, [{ opacity: 1 }, { opacity: 0, transform: "scale(" + target * 0.9 + ")" }], { duration: 240, fill: "forwards" });
       }
 
       /* ── 문어: 촉수가 화면 가장자리를 감고 먹물이 번진다 ── */
