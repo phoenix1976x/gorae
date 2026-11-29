@@ -369,10 +369,10 @@
       <div class="controls">
         <div class="bet-caption">베팅 금액 BET</div>
         <div class="control-row" id="controlRow" role="group" aria-label="베팅 조절과 시작">
+          <button class="spin-btn" id="spinBtn" type="button">시작</button>
           <button class="bet-step-btn" id="betMinus" type="button" aria-label="베팅 금액 내리기">−</button>
           <div class="bet-display" id="betDisplay" aria-label="현재 베팅 금액"><span class="bet-num" id="betVal">100</span><small>점</small></div>
           <button class="bet-step-btn" id="betPlus" type="button" aria-label="베팅 금액 올리기">+</button>
-          <button class="spin-btn" id="spinBtn" type="button">시작</button>
         </div>
         <button class="refill-btn" id="refillBtn" type="button" hidden>점수 리필<small>100,000점으로 다시 채우기</small></button>
         <div class="foot">실제 돈이 오가지 않는 가상 점수 게임이에요. 당첨 배당은 베팅 금액에 비례해요. 당첨은 가로 4줄 + 대각선 2줄, 왼쪽부터 3개 이상 일치.</div>
@@ -1587,12 +1587,12 @@
               if (p.x < p.r) { p.x = p.r; p.vx = Math.abs(p.vx) * 0.45; }
               if (p.x > fxC.width - p.r) { p.x = fxC.width - p.r; p.vx = -Math.abs(p.vx) * 0.45; }
               var bn = coinBin(p.x), lyr = pileBins[bn] || 0;
-              var restY = trayY - p.r * 0.5 - Math.min(lyr, 20) * COIN_LAYER_H;
+              var restY = trayY - p.r * 0.5 - Math.min(lyr, 12) * COIN_LAYER_H;
               if (p.y >= restY && p.vy > 0) { // 트레이에 닿으면 쌓인다
                 p.settled = true; p.bin = bn; p.layer = lyr; p.y = restY;
                 p.flat = 0.3 + Math.random() * 0.65;
                 pileBins[bn] = lyr + 1;
-                p.life = 330 + Math.random() * 70;
+                p.life = 75 + Math.random() * 35;
               }
               if (p.y > fxC.height + 30) { p.life = 0; continue; }
             } else {
@@ -1607,7 +1607,7 @@
               }
             }
             fxCtx.save(); fxCtx.translate(p.x, p.y);
-            if (p.settled && p.life < 45) fxCtx.globalAlpha = Math.max(0, p.life / 45);
+            if (p.settled && p.life < 30) fxCtx.globalAlpha = Math.max(0, p.life / 30);
             fxCtx.scale(p.settled ? p.flat : Math.abs(Math.cos(p.rot)), 1);
             fxCtx.beginPath(); fxCtx.arc(0, 0, p.r, 0, 6.29);
             fxCtx.fillStyle = "#ffd34d"; fxCtx.fill();
