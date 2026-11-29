@@ -534,6 +534,12 @@
         yesiArmed: false, yesiSymbol: null,
         jellySpins: 0, busy: false
       };
+      try { // 점수와 잭팟은 이 기기에 저장돼서 나갔다 들어와도 이어진다 (기기별 = 개인별 저장)
+        var svScore = parseInt(localStorage.getItem("gorae_score") || "", 10);
+        if (isFinite(svScore) && svScore >= 0) state.score = svScore;
+        var svJackpot = parseInt(localStorage.getItem("gorae_jackpot") || "", 10);
+        if (isFinite(svJackpot) && svJackpot >= JACKPOT_SEED) state.jackpot = svJackpot;
+      } catch (e) {}
       function curBet() { return BET_LEVELS[state.betIdx]; }
       function yesiProb() { // 예시 확률: 기본 0.26, 베팅이 클수록 대박 예고 확률을 조금씩 올린다
         var f = 1 + 0.35 * (state.betIdx / (BET_LEVELS.length - 1));
@@ -615,6 +621,7 @@
         scoreVal.textContent = fmt(state.score);
         memoryVal.textContent = fmt(state.memory);
         winVal.textContent = fmt(state.lastWin);
+        try { localStorage.setItem("gorae_score", String(state.score)); localStorage.setItem("gorae_jackpot", String(state.jackpot)); } catch (e) {}
         var cantAfford = state.score < curBet() && state.jellySpins === 0;
         scoreMeter.classList.toggle("empty", cantAfford);
         controlRow.classList.toggle("over", cantAfford);
@@ -2583,6 +2590,7 @@
       document.addEventListener("pointerdown", function () { initAudio(); }, { once: true });
 
       try { applyTheme("ocean", true); } catch (e) {} // 시작 테마는 고래슬롯으로 고정
+      try { if (state.score !== START_SCORE) setBanner("이어서 시작해요. 남은 점수 " + fmt(state.score) + "점, 잭팟은 " + fmt(state.jackpot) + "점까지 쌓여 있어요.", "", 4200); } catch (e) {}
       try { applyBetBulbs(); } catch (e) {}
       try { renderDice(6); } catch (e) {}
       $("gameTitle").addEventListener("click", function () { sfxButton(); applyTheme(curTheme === "fruit" ? "ocean" : "fruit"); });
