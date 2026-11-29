@@ -749,7 +749,6 @@
       }
       function applyTheme(theme, silent) {
         curTheme = theme === "fruit" ? "fruit" : "ocean";
-        try { localStorage.setItem("gorae_theme2", curTheme); } catch (e) {}
         KEYS.forEach(function (k) {
           if (curTheme === "fruit") { SYMBOLS[k].img = FRUIT_IMG[k]; SYMBOLS[k].name = FRUIT_NAMES[k]; }
           else { SYMBOLS[k].img = ORIG_IMG[k]; SYMBOLS[k].name = ORIG_NAME[k]; }
@@ -2071,7 +2070,7 @@
         });
       }
       /* ═══════════ 미니게임: 큰수·작은수 더블업 (오락실 방식) ═══════════ */
-      var miniOpen = false, miniPot = 0, miniRound = 0, miniBusy = false, miniStaked = false;
+      var miniOpen = false, miniPot = 0, miniRound = 0, miniBusy = false, miniStaked = false, miniAsked = false;
       function miniPotRender() {
         $("miniPot").textContent = miniRound === 0
           ? "걸린 금액 " + fmt(miniPot) + "점"
@@ -2093,6 +2092,11 @@
         setBulbs("");
         render();
         if (gained > 0) setBanner("미니게임으로 " + fmt(gained) + "점 획득!", "big", 2400);
+        // 자동 모드에서 물어본 경우, 창을 닫으면 자동 진행을 잇는다
+        if (autoOn && state.jellySpins === 0) {
+          if (state.score >= curBet()) setTimeout(function () { if (autoOn && !miniOpen && !state.spinning) doSpin(); }, 500);
+          else setAuto(false);
+        }
       }
       async function miniPlay(pick) {
         if (!miniOpen || miniBusy) return;
@@ -2263,9 +2267,9 @@
         render();
 
         spinCycle = false;
-        // 미니게임(큰수·작은수 더블업): 일반 당첨 때만 열고, 무료 게임·자동 진행 중에는 열지 않는다
-        var offerMini = totalWin > 0 && !freeSpin && state.jellySpins === 0 && !autoOn;
-        if (offerMini) { await wait(650); if (!state.bursting) openMini(totalWin); }
+        // 미니게임(큰수·작은수 더블업): 일반 당첨 때 열고, 자동 모드에서도 세션 첫 당첨에는 한 번 묻는다
+        var offerMini = totalWin > 0 && !freeSpin && state.jellySpins === 0 && (!autoOn || !miniAsked);
+        if (offerMini) { if (autoOn) miniAsked = true; await wait(650); if (!state.bursting) openMini(totalWin); }
         // 해파리 타임 무료 게임 연속 진행
         else if (state.jellySpins > 0) { await wait(900); if (!state.bursting) doSpin(); }
         // 자동 모드 연속 진행
@@ -2391,7 +2395,6 @@
       });
       $("helpBtn").addEventListener("click", function () { initAudio(); sfxButton(); $("helpModal").classList.add("open"); });
       var spinSide = "left";
-      try { spinSide = localStorage.getItem("gorae_spin_side") === "right" ? "right" : "left"; } catch (e) {}
       function applySpinSide() {
         var row = $("controlRow"), btn = $("spinBtn"), ab = $("autoBtn"), minus = $("betMinus");
         if (spinSide === "left") { row.insertBefore(btn, minus); row.insertBefore(ab, minus); }
@@ -2402,7 +2405,6 @@
       $("spinSideBtn").addEventListener("click", function () {
         initAudio(); sfxButton();
         spinSide = spinSide === "left" ? "right" : "left";
-        try { localStorage.setItem("gorae_spin_side", spinSide); } catch (e) {}
         applySpinSide();
       });
       $("helpClose").addEventListener("click", function () { sfxButton(); $("helpModal").classList.remove("open"); });
@@ -2420,7 +2422,7 @@
       });
       document.addEventListener("pointerdown", function () { initAudio(); }, { once: true });
 
-      try { applyTheme(localStorage.getItem("gorae_theme2") || "fruit", true); } catch (e) {}
+      try { applyTheme("fruit", true); } catch (e) {}
       try { applyBetBulbs(); } catch (e) {}
       $("gameTitle").addEventListener("click", function () { sfxButton(); applyTheme(curTheme === "fruit" ? "ocean" : "fruit"); });
 
