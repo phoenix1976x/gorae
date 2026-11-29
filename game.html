@@ -1373,6 +1373,11 @@
             { transform: "translateY(0px) scale(" + target + ")", opacity: 1 }
           ], { duration: 300, easing: "ease-out", fill: "forwards" });
           shakeCabinet(true); sfxChomp();
+          crackCanvas.width = window.innerWidth; crackCanvas.height = window.innerHeight;
+          crackCanvas.style.opacity = 1;
+          var ckW = buildCracks(cx, cy, intensity), t0w = performance.now();
+          (function frw(now) { var p = Math.min(1, (now - t0w) / 420); drawCracksFrame(ckW, p); if (p < 1) requestAnimationFrame(frw); })(t0w);
+          if (navigator.vibrate) navigator.vibrate(60);
           var L = makeHero("whale", cx, cy, sz * target); L.style.clipPath = "inset(0 50% 0 0)";
           var R = makeHero("whale", cx, cy, sz * target); R.style.clipPath = "inset(0 0 0 50%)";
           hero.remove();
@@ -1389,6 +1394,7 @@
             { transform: "scale(.5) rotate(0deg)", opacity: 0 },
             { transform: "scale(" + target + ") rotate(" + (360 + intensity * 120) + "deg)", opacity: 1 }
           ], { duration: 620, easing: "ease-out", fill: "forwards" });
+          flashScreen(1);
           burstAt(cx, cy, ["#ffd34d", "#ffffff"], 12 + intensity * 4);
           await animTo(h2, [{ opacity: 1 }, { opacity: 0, transform: "scale(" + target * 0.9 + ")" }], { duration: 260, fill: "forwards" });
         } else if (sym === "shark") { // 딸기: 통통 튀며 즙이 튄다
@@ -1402,7 +1408,7 @@
               { transform: "scale(" + target * 0.94 + ") scaleY(1.12) translateY(-16px)", offset: 0.75 },
               { transform: "scale(" + target + ") scaleY(1) translateY(0px)" }
             ], { duration: 300, easing: "ease-in-out", fill: "forwards" });
-            sfxChomp();
+            sfxChomp(); shakeCabinet(false);
             burstAt(cx, cy + sz * 0.4, ["#ff4d6d", "#ff8fa3", "#ffffff"], 6 + intensity * 2);
           }
           await animTo(h3, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" });
