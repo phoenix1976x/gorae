@@ -72,6 +72,8 @@
       }
       .icon-btn:active { transform: scale(.93); }
       .icon-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      #spinSideBtn svg { transition: transform .18s; }
+      #spinSideBtn.to-right svg { transform: scaleX(-1); }
       .icon-btn .off-line { display: none; }
       .icon-btn.muted .off-line { display: block; }
       .icon-btn.muted .waves { display: none; }
@@ -327,6 +329,14 @@
             <path class="waves" d="M16 9c1.2 1.6 1.2 4.4 0 6"></path>
             <path class="waves" d="M18.5 6.5c2.4 3.2 2.4 7.8 0 11"></path>
             <path class="off-line" d="M16 9l6 6M22 9l-6 6"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="spinSideBtn" type="button" aria-label="시작 버튼 좌우 위치 바꾸기">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 8h13"></path>
+            <path d="M14 4.5 17.5 8 14 11.5"></path>
+            <path d="M20 16H7"></path>
+            <path d="M10 12.5 6.5 16 10 19.5"></path>
           </svg>
         </button>
         <h1>고래슬롯</h1>
@@ -1966,6 +1976,21 @@
         if (!muted) sfxButton();
       });
       $("helpBtn").addEventListener("click", function () { initAudio(); sfxButton(); $("helpModal").classList.add("open"); });
+      var spinSide = "left";
+      try { spinSide = localStorage.getItem("gorae_spin_side") === "right" ? "right" : "left"; } catch (e) {}
+      function applySpinSide() {
+        var row = $("controlRow"), btn = $("spinBtn");
+        if (spinSide === "left") row.insertBefore(btn, $("betMinus"));
+        else row.appendChild(btn);
+        $("spinSideBtn").classList.toggle("to-right", spinSide === "right");
+      }
+      applySpinSide();
+      $("spinSideBtn").addEventListener("click", function () {
+        initAudio(); sfxButton();
+        spinSide = spinSide === "left" ? "right" : "left";
+        try { localStorage.setItem("gorae_spin_side", spinSide); } catch (e) {}
+        applySpinSide();
+      });
       $("helpClose").addEventListener("click", function () { sfxButton(); $("helpModal").classList.remove("open"); });
       $("helpModal").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("open"); });
       document.addEventListener("keydown", function (e) {
