@@ -765,22 +765,14 @@
           var barPos = pos % 8;
           var root = song.roots[Math.floor(pos / 8) % 8];
           var lead = song.lead[pos];
-          if (lead) leadTone(lead, t, 0.19); // 비브라토가 걸린 리드
-          // 드럼 비트: 네 박 킥 + 2·4박 스네어 + 매 스텝 하이햇 (마디 끝은 오픈햇)
-          if (barPos % 2 === 0) drumKick(t);
-          if (barPos === 7 && Math.floor(pos / 8) % 2 === 1) drumKick(t);
-          if (barPos === 2 || barPos === 6) drumSnare(t);
-          drumHat(t, barPos === 7);
-          // 베이스: 매 스텝 루트↔옥타브로 통통 튀게
-          bassTone(step % 2 === 0 ? root : root + 12, t, 0.15);
+          if (lead) pianoTone(lead, t, 0.9, 0.085); // 피아노 멜로디
+          // 베이스: 짝 스텝에 루트를 피아노로 낮게 깐다
+          if (step % 2 === 0) pianoTone(root, t, 1.3, 0.075);
         } else if (mode === "jackpot") {
           var jl = JACK_LEAD[step % 32];
-          if (jl) leadTone(jl, t, 0.17);
+          if (jl) pianoTone(jl, t, 0.8, 0.09);
           var jr = JACK_ROOT[Math.floor(step / 4) % 8];
-          bassTone(step % 2 === 0 ? jr : jr + 7, t, 0.18);
-          if (step % 2 === 0) drumKick(t);
-          if (step % 8 === 2 || step % 8 === 6) drumSnare(t);
-          drumHat(t, step % 8 === 7);
+          if (step % 2 === 0) pianoTone(jr, t, 1.1, 0.08);
         } else if (mode === "tension") {
           var bassNote = 33 + (step % 10); // 반음씩 상승하는 베이스
           tone(bassNote, t, 0.4, "triangle", 0.3, musicBus);
@@ -859,6 +851,25 @@
         o1.connect(f); o2.connect(g2); g2.connect(f);
         f.connect(g); g.connect(musicBus);
         o1.start(t); o1.stop(t + dur + 0.05); o2.start(t); o2.stop(t + dur + 0.05);
+      }
+      function pianoTone(midi, t, ring, vol) { // 피아노: 배음이 빠르게 감쇠하는 타건음
+        if (!AC || muted) return;
+        var fr = midiHz(midi);
+        var f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 3800; f.Q.value = 0.3;
+        var g = AC.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.001, t + ring);
+        [[1, 1], [2, 0.55], [3, 0.28], [4, 0.12], [5, 0.05]].forEach(function (pr) {
+          var o = AC.createOscillator(); o.type = "sine"; o.frequency.value = fr * pr[0];
+          var og = AC.createGain(); og.gain.value = pr[1];
+          o.connect(og); og.connect(f);
+          o.start(t); o.stop(t + ring + 0.05);
+        });
+        var ob = AC.createOscillator(); ob.type = "triangle"; ob.frequency.value = fr;
+        var gb = AC.createGain(); gb.gain.value = 0.35;
+        ob.connect(gb); gb.connect(f); ob.start(t); ob.stop(t + ring + 0.05);
+        f.connect(g); g.connect(musicBus);
       }
       function leadTone(midi, t, dur) { // 따뜻한 리드: 삼각파 겹침 + 몸통 사인, 로우패스, 비브라토, 짧은 에코
         if (!AC || muted) return;
