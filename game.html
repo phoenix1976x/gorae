@@ -788,13 +788,13 @@
         musicMode = mode;
         if (!AC) return;
         if (mode === "off") { if (schedTimer) { clearInterval(schedTimer); schedTimer = null; } return; }
-        stepIdx = 0; nextStepTime = AC.currentTime + 0.06;
-        if (mode === "bgm") { bgmBlock = -1; bgmSong = Math.floor(Math.random() * BGM_SONGS.length); } // 배경음이 시작될 때 첫 곡도 무작위로 고른다
-        if (!schedTimer) schedTimer = setInterval(schedule, 40);
+        // 배경음은 끊지 않는다: 모드가 바뀌어도 스텝 위치와 곡 흐름은 리셋하지 않고 그대로 이어간다
+        if (!schedTimer) { nextStepTime = AC.currentTime + 0.06; schedTimer = setInterval(schedule, 80); }
       }
       function schedule() {
         if (!AC || musicMode === "off") return;
-        while (nextStepTime < AC.currentTime + 0.16) {
+        if (nextStepTime < AC.currentTime - 0.3) nextStepTime = AC.currentTime + 0.05; // 멈췄던 구간은 건너뛰고 지금부터 이어간다
+        while (nextStepTime < AC.currentTime + 0.35) {
           scheduleStep(stepIdx, nextStepTime, musicMode);
           nextStepTime += STEP_DUR[musicMode];
           stepIdx++;
@@ -2396,6 +2396,9 @@
         coinFountain(rb.left + rb.width / 2, rb.top, 10, 0.5);
         setBanner("리필 완료! 잔액을 " + fmt(START_SCORE) + "점으로 다시 채웠어요.", "big", 2400);
         render();
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && AC && AC.state === "suspended") AC.resume();
       });
       $("soundBtn").addEventListener("click", function () {
         initAudio();
