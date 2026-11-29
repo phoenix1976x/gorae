@@ -356,7 +356,7 @@
       .jackpot-screen.show { display: flex; }
       .jackpot-screen .js-rays { position: absolute; left: 50%; top: 42%; width: 160vmax; height: 160vmax; transform: translate(-50%, -50%); background: repeating-conic-gradient(from 0deg, rgba(255, 211, 77, .20) 0deg 9deg, transparent 9deg 18deg); animation: jsSpin 14s linear infinite; pointer-events: none; }
       @keyframes jsSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
-      .jackpot-screen .js-title { position: relative; font-size: clamp(56px, 17vw, 110px); font-weight: 900; letter-spacing: .04em; color: #ffd34d; text-shadow: 0 0 26px rgba(255, 180, 0, .85), 0 4px 0 #a86e00, 0 10px 34px rgba(0,0,0,.6); animation: jsPulse .7s ease-in-out infinite alternate; }
+      .jackpot-screen .js-title { position: relative; font-size: clamp(76px, 25vw, 168px); font-weight: 900; letter-spacing: .02em; line-height: 1.02; color: #ffd34d; text-shadow: 0 0 34px rgba(255, 180, 0, .95), 0 5px 0 #a86e00, 0 14px 44px rgba(0,0,0,.65); animation: jsPulse .7s ease-in-out infinite alternate; }
       @keyframes jsPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
       .jackpot-screen .js-amount { position: relative; margin-top: 10px; font-size: clamp(34px, 10vw, 58px); font-weight: 900; color: #ffffff; text-shadow: 0 0 18px rgba(255, 211, 77, .9); font-variant-numeric: tabular-nums; }
       .jackpot-screen .js-sub { position: relative; margin-top: 8px; font-size: 16px; color: #ffe98a; }
@@ -447,7 +447,7 @@
 
     <div class="jackpot-screen" id="jackpotScreen" aria-hidden="true">
       <div class="js-rays"></div>
-      <div class="js-title">JACKPOT!</div>
+      <div class="js-title">JACKPOT</div>
       <div class="js-amount" id="jackpotPrize">0점</div>
       <div class="js-sub">잭팟 금액 전액을 받았어요</div>
     </div>
