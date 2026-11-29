@@ -864,12 +864,12 @@
         if (!AC || muted) return;
         var fr = midiHz(midi);
         var f = AC.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 0.5;
-        f.frequency.setValueAtTime(2600, t);
-        f.frequency.exponentialRampToValueAtTime(1300, t + dur);
+        f.frequency.setValueAtTime(1900, t);
+        f.frequency.exponentialRampToValueAtTime(1000, t + dur);
         var g = AC.createGain();
-        var peak = 0.105;
+        var peak = 0.078;
         g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(peak, t + 0.02);
+        g.gain.linearRampToValueAtTime(peak, t + 0.03);
         g.gain.linearRampToValueAtTime(peak * 0.62, t + Math.min(0.09, dur * 0.4));
         g.gain.setValueAtTime(peak * 0.62, t + Math.max(0.1, dur - 0.05));
         g.gain.linearRampToValueAtTime(0.001, t + dur);
@@ -878,7 +878,7 @@
         lg.gain.setValueAtTime(0, t);
         lg.gain.linearRampToValueAtTime(fr * 0.006, t + 0.1);
         lfo.connect(lg);
-        [["triangle", 0, 1], ["triangle", 5, 0.6], ["sine", 0, 0.5]].forEach(function (cfg) {
+        [["triangle", 0, 1], ["triangle", 5, 0.45], ["sine", 0, 0.5]].forEach(function (cfg) {
           var o = AC.createOscillator(); o.type = cfg[0]; o.frequency.value = fr; o.detune.value = cfg[1];
           var og = AC.createGain(); og.gain.value = cfg[2];
           lg.connect(o.frequency);
