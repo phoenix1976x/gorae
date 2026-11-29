@@ -1010,14 +1010,25 @@
         noiseHit(t + 0.17, 0.06, 0.2, 620, 1);
         tone(43, t + 0.17, 0.12, "triangle", 0.3, sfxBus, 36);
       }
+      function toneFreq(fr, t, dur, vol) { // 금속성 배음용: 주파수를 직접 지정하는 짧은 사인 톤
+        if (!AC || muted) return;
+        var o = AC.createOscillator(); o.type = "sine"; o.frequency.value = fr;
+        var g = AC.createGain();
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+        o.connect(g); g.connect(sfxBus);
+        o.start(t); o.stop(t + dur + 0.02);
+      }
       var tickAlt = false;
-      function sfxTick(speedRatio) { // 릴 틱: 부드럽고 경쾌한 톡톡이 (두 음이 번갈아 울린다)
+      function sfxTick(speedRatio) { // 릴 틱: 부드러운 톡에 금속성 울림을 살짝 얹는다 (두 음이 번갈아)
         if (!AC) return; var t = AC.currentTime;
         tickAlt = !tickAlt;
         var m = (tickAlt ? 79 : 76) + Math.round(speedRatio * 3);
-        tone(m, t, 0.05, "triangle", 0.075, sfxBus);
-        tone(m + 12, t, 0.03, "sine", 0.03, sfxBus);
-        noiseHit(t, 0.012, 0.03, 2800, 1);
+        tone(m, t, 0.05, "triangle", 0.065, sfxBus);
+        var f = 440 * Math.pow(2, (m - 69) / 12);
+        toneFreq(f * 3.01, t, 0.035, 0.02);
+        toneFreq(f * 4.16, t, 0.025, 0.011);
+        noiseHit(t, 0.012, 0.03, 3400, 1);
       }
       function sfxReelStart() { // 시작: 가벼운 클릭 + 부드럽게 올라가는 휘익
         if (!AC || muted) return; var t = AC.currentTime;
