@@ -8,7 +8,7 @@
 <title>로또 번호 생성기</title>
 <style>
   :root{
-    --bg:#e9ecf3; --card:#ffffff; --card2:#f4f2ff; --ink:#232333; --muted:#6d7285; --line:#dde1ec;
+    --bg:#ffffff; --card:#ffffff; --card2:#f4f2ff; --ink:#232333; --muted:#6d7285; --line:#dde1ec;
     --purple:#6b4de0; --purple2:#9a6bff; --draw:#d8453a;
     --b1:#f2b705; --b2:#2f6fdb; --b3:#d8453a; --b4:#7a8090; --b5:#2e9e5b;
     --shadow:0 2px 10px rgba(30,35,60,.08);
@@ -154,14 +154,13 @@
         <p>생일 날짜(1~31)에 몰린 조합, 이어지는 연속 번호, 한 구간에 몰린 조합처럼 겹치기 쉬운 패턴을 덜 써요. <b>당첨 확률이 올라가는 건 아니에요.</b> 혹시 당첨됐을 때 나눌 사람이 적어지길 노리는 방식이에요.</p></span>
       </label>
 
-      <button class="cta" onclick="genLotto()">🎱 번호 생성하기</button>
+      <button class="cta" onclick="genLotto()">시작</button>
     </div>
 
     <div class="resultCard">
       <div class="resultHead"><b>생성된 번호</b><span id="lottoMeta">아직 생성 전</span></div>
-      <div id="lottoResults"><div class="empty">게임 수를 고르고 <b>번호 생성하기</b>를 눌러보세요.</div></div>
+      <div id="lottoResults"><div class="empty">게임 수를 고르고 <b>시작</b>을 눌러보세요.</div></div>
       <div class="actions" id="lottoActions" style="display:none">
-        <button onclick="genLotto()">↻ 다시 뽑기</button>
         <button onclick="copyLotto()">번호 복사하기</button>
       </div>
     </div>
@@ -210,14 +209,13 @@
         <p>111111 같은 같은 숫자 반복, 123456·654321 같은 순서 배열, 121212 같은 반복 패턴은 피해서 뽑아요. 외우기 쉬운 번호는 다른 사람도 많이 고르거든요.</p></span>
       </label>
 
-      <button class="cta" onclick="genPension()">🍀 번호 생성하기</button>
+      <button class="cta" onclick="genPension()">시작</button>
     </div>
 
     <div class="resultCard">
       <div class="resultHead"><b>생성된 번호</b><span id="pensionMeta">아직 생성 전</span></div>
-      <div id="pensionResults"><div class="empty">방식을 고르고 <b>번호 생성하기</b>를 눌러보세요.</div></div>
+      <div id="pensionResults"><div class="empty">방식을 고르고 <b>시작</b>을 눌러보세요.</div></div>
       <div class="actions" id="pensionActions" style="display:none">
-        <button onclick="genPension()">↻ 다시 뽑기</button>
         <button onclick="copyPension()">번호 복사하기</button>
       </div>
     </div>
