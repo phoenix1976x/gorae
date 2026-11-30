@@ -2608,9 +2608,11 @@
           try { document.documentElement.requestFullscreen(); } catch (err2) {}
         }
       });
-      $("exitFsBtn").addEventListener("click", function () { // 종료 버튼 (사용자 지시 2026-11-30): 전체화면을 끈다
+      $("exitFsBtn").addEventListener("click", function () { // 종료 버튼 (사용자 지시 2026-11-30): 전체화면 중이면 끄고, 게임 페이지를 닫고 나간다
         sfxButton();
         try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+        try { window.close(); } catch (e) {}
+        setTimeout(function () { try { history.back(); } catch (e) {} }, 250);
       });
 
       try { applyTheme("ocean", true); } catch (e) {} // 시작 테마는 고래슬롯으로 고정
