@@ -2101,7 +2101,7 @@
         var tot = 0, pi3; for (pi3 = 0; pi3 < pool.length; pi3++) tot += pool[pi3][1];
         var rr = Math.random() * tot, sym = "shell";
         for (pi3 = 0; pi3 < pool.length; pi3++) { rr -= pool[pi3][1]; if (rr <= 0) { sym = pool[pi3][0]; break; } }
-        var four = Math.random() < 0.45;
+        var four = Math.random() < (SYMBOLS[sym].special ? 0.08 : 0.45); // 잭팟 빈도 하향 (사용자 지시 2026-11-30): 특수 심볼 4개 한 줄은 예시 확정에서도 드물게만 나온다
         var line = LINES[Math.floor(Math.random() * LINES.length)];
         for (var r = 0; r < 4; r++) {
           var lc = line[r];
