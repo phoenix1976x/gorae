@@ -51,7 +51,6 @@
         position: relative; z-index: 1;
         width: min(100vw, 470px);
         height: 100dvh;
-        height: var(--app-h, 100dvh);
         margin: 0 auto;
         display: flex; flex-direction: column;
         padding: calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
@@ -2613,23 +2612,6 @@
         sfxButton();
         try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
       });
-
-      function fitAppHeight() { // 실제로 보이는 영역 높이로 캐비닛을 맞춘다: 높이 측정값 중 가장 작은 값을 써서 하단 버튼이 앱 바에 가려지지 않게 한다
-        try {
-          var hs = [window.innerHeight, document.documentElement.clientHeight];
-          if (window.visualViewport) hs.push(window.visualViewport.height);
-          hs = hs.filter(function (v) { return v > 0; });
-          var h = Math.min.apply(null, hs);
-          if (h > 0) document.documentElement.style.setProperty("--app-h", h + "px");
-        } catch (e) {}
-      }
-      fitAppHeight();
-      window.addEventListener("resize", fitAppHeight);
-      window.addEventListener("load", fitAppHeight);
-      setTimeout(fitAppHeight, 400);
-      setTimeout(fitAppHeight, 1200);
-      if (window.visualViewport) window.visualViewport.addEventListener("resize", fitAppHeight);
-      window.addEventListener("orientationchange", function () { setTimeout(fitAppHeight, 300); });
 
       try { applyTheme("ocean", true); } catch (e) {} // 시작 테마는 고래슬롯으로 고정
       try { if (state.score !== START_SCORE) setBanner("이어서 시작해요. 남은 점수 " + fmt(state.score) + "점, 잭팟은 " + fmt(state.jackpot) + "점까지 쌓여 있어요.", "", 4200); } catch (e) {}
