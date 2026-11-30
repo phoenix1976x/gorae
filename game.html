@@ -2614,15 +2614,20 @@
         try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
       });
 
-      function fitAppHeight() { // 일부 갤럭시폰에서 네비게이션 바가 화면 아래를 가리는 문제 대응: 실제로 보이는 영역 높이로 캐비닛을 맞춘다
+      function fitAppHeight() { // 실제로 보이는 영역 높이로 캐비닛을 맞춘다: 높이 측정값 중 가장 작은 값을 써서 하단 버튼이 앱 바에 가려지지 않게 한다
         try {
-          var vv = window.visualViewport;
-          var h = vv ? vv.height : window.innerHeight;
+          var hs = [window.innerHeight, document.documentElement.clientHeight];
+          if (window.visualViewport) hs.push(window.visualViewport.height);
+          hs = hs.filter(function (v) { return v > 0; });
+          var h = Math.min.apply(null, hs);
           if (h > 0) document.documentElement.style.setProperty("--app-h", h + "px");
         } catch (e) {}
       }
       fitAppHeight();
       window.addEventListener("resize", fitAppHeight);
+      window.addEventListener("load", fitAppHeight);
+      setTimeout(fitAppHeight, 400);
+      setTimeout(fitAppHeight, 1200);
       if (window.visualViewport) window.visualViewport.addEventListener("resize", fitAppHeight);
       window.addEventListener("orientationchange", function () { setTimeout(fitAppHeight, 300); });
 
