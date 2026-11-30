@@ -82,6 +82,7 @@
       .icon-btn:active { transform: scale(.93); }
       .icon-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
       #spinSideBtn svg { transition: transform .18s; }
+      #exitFsBtn { width: auto; padding: 0 12px; font-family: inherit; font-size: 14px; font-weight: 700; }
       #spinSideBtn.to-right svg { transform: scaleX(-1); }
       .icon-btn .off-line { display: none; }
       .icon-btn.muted .off-line { display: block; }
@@ -397,6 +398,7 @@
             <circle cx="12" cy="17.6" r=".4" fill="currentColor"></circle>
           </svg>
         </button>
+        <button class="icon-btn" id="exitFsBtn" type="button" aria-label="전체화면 종료">종료</button>
       </div>
 
       <section class="scoreboard" aria-label="점수판">
@@ -2589,6 +2591,22 @@
         if (e.code === "Space" && !$("helpModal").classList.contains("open")) { e.preventDefault(); doSpin(); }
       });
       document.addEventListener("pointerdown", function () { initAudio(); }, { once: true });
+      document.addEventListener("pointerdown", function (e) { // 전체화면으로 출력 (사용자 지시 2026-11-30): 터치하면 전체화면을 켜 네비게이션 바가 사라지게 한다. 종료 버튼 터치는 제외
+        if (e.target && e.target.closest && e.target.closest("#exitFsBtn")) return;
+        try {
+          var el = document.documentElement;
+          if (!document.fullscreenElement && el.requestFullscreen) {
+            var r = el.requestFullscreen({ navigationUI: "hide" });
+            if (r && r.catch) r.catch(function () {});
+          }
+        } catch (err) {
+          try { document.documentElement.requestFullscreen(); } catch (err2) {}
+        }
+      });
+      $("exitFsBtn").addEventListener("click", function () { // 종료 버튼 (사용자 지시 2026-11-30): 전체화면을 끈다
+        sfxButton();
+        try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+      });
 
       function fitAppHeight() { // 일부 갤럭시폰에서 네비게이션 바가 화면 아래를 가리는 문제 대응: 실제로 보이는 영역 높이로 캐비닛을 맞춘다
         try {
