@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>🎰 슬롯게임 BGM 샘플 듣기</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 20px 16px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: linear-gradient(180deg, #091a2e 0%, #050d18 100%);
+      color: #fff; min-height: 100vh;
+    }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    h1 {
+      font-size: 22px; font-weight: 700; margin: 0 0 6px;
+      color: #ffd34d; text-align: center;
+    }
+    .sub {
+      font-size: 14px; color: #9bb7d4; text-align: center; margin: 0 0 24px; line-height: 1.4;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px; padding: 16px 18px; margin-bottom: 14px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .card.active {
+      background: rgba(255, 211, 77, 0.12);
+      border-color: #ffd34d;
+      box-shadow: 0 0 16px rgba(255, 211, 77, 0.2);
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .title-box { flex: 1; }
+    .num { font-size: 12px; font-weight: 700; color: #ffd34d; margin-bottom: 2px; }
+    .track-name { font-size: 17px; font-weight: 700; color: #ffffff; }
+    .track-desc { font-size: 13px; color: #b8cde3; margin-top: 4px; line-height: 1.4; }
+    .play-btn {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: #ffd34d; border: none; color: #091a2e;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: bold; flex-shrink: 0;
+      cursor: pointer; transition: transform 0.1s;
+    }
+    .play-btn:active { transform: scale(0.92); }
+    .card.active .play-btn {
+      background: #ff5252; color: #ffffff;
+    }
+    .status-bar {
+      font-size: 11px; color: #ffd34d; margin-top: 8px; display: none;
+    }
+    .card.active .status-bar { display: block; }
+    .footer-note {
+      text-align: center; font-size: 13px; color: #829cb8; margin-top: 28px; line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🎰 슬롯게임 BGM 샘플</h1>
+    <p class="sub">버튼을 누르면 바로 음악이 재생돼요.<br>마음에 드는 분위기를 골라주세요!</p>
+
+    <div class="card" onclick="togglePlay(0)">
+      <div class="card-head">
+        <div class="title-box">
+          <div class="num">후보 1 · 당구처럼 잔잔한 라운지 (추천)</div>
+          <div class="track-name">Mining by Moonlight</div>
+          <div class="track-desc">자극 없이 잔잔해서 몇 시간을 돌려도 귀가 전혀 피곤하지 않은 고급 호텔 라운지 재즈</div>
+          <div class="status-bar" id="status-0">▶ 재생 중...</div>
+        </div>
+        <button class="play-btn" id="btn-0" type="button">▶</button>
+      </div>
+    </div>
+
+    <div class="card" onclick="togglePlay(1)">
+      <div class="card-head">
+        <div class="title-box">
+          <div class="num">후보 2 · 경쾌하고 세련된 재즈 셔플</div>
+          <div class="track-name">George Street Shuffle</div>
+          <div class="track-desc">기분 좋은 리듬감과 스윙 재즈 멜로디로 슬롯 릴 회전과 잘 어울리는 명곡</div>
+          <div class="status-bar" id="status-1">▶ 재생 중...</div>
+        </div>
+        <button class="play-btn" id="btn-1" type="button">▶</button>
+      </div>
+    </div>
+
+    <div class="card" onclick="togglePlay(2)">
+      <div class="card-head">
+        <div class="title-box">
+          <div class="num">후보 3 · 밝고 통통 튀는 캐주얼 팝 (유튜브 1위)</div>
+          <div class="track-name">Carefree</div>
+          <div class="track-desc">경쾌한 어쿠스틱과 실로폰 리듬으로 듣는 내내 산뜻하고 기분 좋아지는 대중적 명곡</div>
+          <div class="status-bar" id="status-2">▶ 재생 중...</div>
+        </div>
+        <button class="play-btn" id="btn-2" type="button">▶</button>
+      </div>
+    </div>
+
+    <div class="card" onclick="togglePlay(3)">
+      <div class="card-head">
+        <div class="title-box">
+          <div class="num">후보 4 · 진짜 라스베이거스 카지노 그루브</div>
+          <div class="track-name">Aces High</div>
+          <div class="track-desc">찰랑거리는 기타와 세련된 오르간 리프, 칩을 던지는 듯한 플레이보이 카지노 스타일</div>
+          <div class="status-bar" id="status-3">▶ 재생 중...</div>
+        </div>
+        <button class="play-btn" id="btn-3" type="button">▶</button>
+      </div>
+    </div>
+
+    <div class="card" onclick="togglePlay(4)">
+      <div class="card-head">
+        <div class="title-box">
+          <div class="num">후보 5 · 오락실 캐주얼 게임풍</div>
+          <div class="track-name">Pixel Peeker Polka</div>
+          <div class="track-desc">귀여운 멜로디와 빠른 템포로 톡톡 튀는 클래식 아케이드 모바일 게임 스타일</div>
+          <div class="status-bar" id="status-4">▶ 재생 중...</div>
+        </div>
+        <button class="play-btn" id="btn-4" type="button">▶</button>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      모든 곡은 Kevin MacLeod (CC BY 4.0) 무료 상업용 인증 음원입니다.<br>
+      들어보시고 마음에 드는 번호를 말씀해 주시면 바로 슬롯에 적용할게요!
+    </div>
+  </div>
+
+  <audio id="player" preload="none"></audio>
+
+  <script>
+    var tracks = [
+      "bgm/mining_by_moonlight.mp3",
+      "bgm/george_street_shuffle.mp3",
+      "bgm/carefree.mp3",
+      "bgm/aces_high.mp3",
+      "bgm/pixel_peeker_polka.mp3"
+    ];
+    var currentIdx = -1;
+    var player = document.getElementById("player");
+    var cards = document.querySelectorAll(".card");
+    var btns = [0,1,2,3,4].map(function(i){ return document.getElementById("btn-" + i); });
+
+    function togglePlay(idx) {
+      if (currentIdx === idx && !player.paused) {
+        player.pause();
+        updateUI(-1);
+        return;
+      }
+      currentIdx = idx;
+      player.src = tracks[idx];
+      player.volume = 0.8;
+      player.play().then(function() {
+        updateUI(idx);
+      }).catch(function(e) {
+        console.log(e);
+      });
+    }
+
+    player.addEventListener("ended", function() {
+      updateUI(-1);
+    });
+
+    function updateUI(activeIdx) {
+      cards.forEach(function(c, i) {
+        if (i === activeIdx) {
+          c.classList.add("active");
+          btns[i].textContent = "❚❚";
+        } else {
+          c.classList.remove("active");
+          btns[i].textContent = "▶";
+        }
+      });
+    }
+  </script>
+</body>
+</html>
