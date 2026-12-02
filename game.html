@@ -477,6 +477,8 @@
         <p><b>리필</b> — 남은 점수가 최소 베팅(100점)보다 적어지면 리필 버튼이 나타나고, 누르면 100,000점으로 무료로 다시 채워져요.</p>
         <p><b>잭팟</b> — 고래가 한 라인에 4개 맞으면 잭팟이에요. 잭팟 금액은 10,000,000점에서 시작해 플레이어들이 잃은 금액이 계속 쌓이고, 터지면 전액을 받고 10,000,000점으로 초기화돼요. 인어 4개는 5,000,000점, 상어 4개는 1,000,000점을 따로 받아요. 과일슬롯에서는 수박 4개가 잭팟, 파인애플 4개가 5,000,000점, 딸기 4개가 1,000,000점이에요.</p>
         <p><b>미니게임</b> — 일반 게임에서 당첨되면 주사위 미니게임 창이 열려요. 당첨금을 걸고 주사위 눈이 작은수(1~3)인지 큰수(4~6)인지 맞히면 2배, 틀리면 건 금액을 잃어요. 최대 5연속까지 도전할 수 있고, 언제든 그냥 받을 수 있어요.</p>
+        <h3>배경음악 (BGM)</h3>
+        <p>• <b>고래슬롯</b>: 1번 <i>Vegas Glitz</i> (Kevin MacLeod, CC BY 4.0)<br>• <b>과일슬롯</b>: 2번 <i>Funkorama</i> (Kevin MacLeod, CC BY 4.0)<br>상단 제목(고래슬롯/과일슬롯)을 누르면 테마와 함께 음악도 즉시 바뀌어요.</p>
         <h3>배당표 (베팅 100점 기준 · 베팅에 비례)</h3>
         <div id="payTable"></div>
         <h3>특수 기능</h3>
@@ -672,6 +674,60 @@
         if (!mode) applyBetBulbs();
       }
 
+            /* ═══════════ 배경음악 (BGM MP3) ═══════════
+       * 고래슬롯: 1번 Vegas Glitz (Kevin MacLeod, 라스베이거스 카지노풍)
+       * 과일슬롯: 2번 Funkorama (Kevin MacLeod, 펑키 디스코풍)
+       * Creative Commons: By Attribution 4.0 License
+       */
+      var BGM_CONFIG = {
+        ocean: { src: "bgm/vegas_glitz.mp3", name: "1번 Vegas Glitz", vol: 0.24 },
+        fruit: { src: "bgm/funkorama.mp3", name: "2번 Funkorama", vol: 0.28 }
+      };
+      var bgmAudio = null;
+
+      function getBgmAudio() {
+        if (bgmAudio) return bgmAudio;
+        bgmAudio = document.getElementById("slotBgmAudio");
+        if (!bgmAudio) {
+          bgmAudio = document.createElement("audio");
+          bgmAudio.id = "slotBgmAudio";
+          bgmAudio.loop = true;
+          bgmAudio.preload = "auto";
+          document.body.appendChild(bgmAudio);
+        }
+        return bgmAudio;
+      }
+
+      function updateBgmTrack() {
+        var a = getBgmAudio();
+        if (!a) return;
+        var cfg = BGM_CONFIG[curTheme] || BGM_CONFIG.ocean;
+        if (a.getAttribute("data-theme") !== curTheme) {
+          a.setAttribute("data-theme", curTheme);
+          a.src = cfg.src;
+          a.volume = muted ? 0 : cfg.vol;
+          a.load();
+          if (!muted && musicMode !== "off") {
+            var p = a.play();
+            if (p && p.catch) p.catch(function () {});
+          }
+        }
+      }
+
+      function playBgm() {
+        var a = getBgmAudio();
+        if (!a || muted || musicMode === "off") return;
+        var cfg = BGM_CONFIG[curTheme] || BGM_CONFIG.ocean;
+        a.volume = cfg.vol;
+        var p = a.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+
+      function pauseBgm() {
+        var a = getBgmAudio();
+        if (a) a.pause();
+      }
+
       /* ═══════════ 오디오: 악기풍 합성 ═══════════ */
       var AC = null, masterGain, musicBus, sfxBus, noiseBuf;
       var musicMode = "off", schedTimer = null, stepIdx = 0, nextStepTime = 0, muted = false;
@@ -689,6 +745,8 @@
         noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.5, AC.sampleRate);
         var d = noiseBuf.getChannelData(0);
         for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        getBgmAudio();
+        updateBgmTrack();
         setMusicMode("bgm");
       }
       function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
@@ -779,15 +837,17 @@
         document.body.classList.toggle("theme-fruit", curTheme === "fruit");
         BGM_SONGS = curTheme === "fruit" ? BGM_SONGS_FRUIT : BGM_SONGS_OCEAN;
         bgmSong = Math.floor(Math.random() * BGM_SONGS.length); bgmBlock = -1;
-        bgmStepDur = curTheme === "fruit" ? 60 / 166 / 2 : 60 / 158 / 2; // 듣기 편한 오락실 템포 (2026-12-01) // 테마마다 템포도 다르다
-        stepIdx = 0; // 새 테마의 곡은 처음부터 재생한다
+        bgmStepDur = curTheme === "fruit" ? 60 / 166 / 2 : 60 / 158 / 2;
+        stepIdx = 0;
+        updateBgmTrack();
         buildPaytable();
         translateHelp(curTheme === "fruit");
         for (var r = 0; r < 4; r++) for (var row = 0; row < 4; row++) {
           var cell = cellMap[r] && cellMap[r][row], img = cell && cell.querySelector("img");
           if (img && prevFinal[r]) img.src = SYMBOLS[prevFinal[r][row]].img;
         }
-        if (!silent) setBanner(title + " 테마로 바꿨어요", "", 1600);
+        var trkInfo = BGM_CONFIG[curTheme] ? BGM_CONFIG[curTheme].name : "";
+        if (!silent) setBanner(title + " 테마 (" + trkInfo + ")", "", 1800);
       } // 현재 재생 중인 곡 번호와 64스텝 블록 번호 (시작 곡도 무작위)
       var JACK_LEAD = [72,76,79,84, 79,84,88,84, 86,84,81,79, 81,79,76,74,
                        72,76,79,84, 89,88,84,81, 84,81,79,76, 79,0,84,0];
@@ -825,13 +885,17 @@
       function stopJackpotMusic() { if (jackpotTimer) { clearInterval(jackpotTimer); jackpotTimer = null; } }
 
       function setMusicMode(mode) {
-        if (!AC) return;
-        if (mode === "off") { stopTension(); stopJackpotMusic(); musicMode = "off"; if (schedTimer) { clearInterval(schedTimer); schedTimer = null; } return; }
+        if (mode === "off") {
+          stopTension(); stopJackpotMusic(); musicMode = "off";
+          if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+          pauseBgm();
+          return;
+        }
         if (mode === "tension") { startTension(); return; } // 배경음은 계속 흐르고 긴장음만 겹친다
         if (mode === "jackpot") { startJackpotMusic(); return; } // 배경음은 계속 흐르고 잭팟 음악만 겹친다
         stopTension(); stopJackpotMusic();
         musicMode = "bgm";
-        if (!schedTimer) { nextStepTime = AC.currentTime + 0.06; schedTimer = setInterval(schedule, 80); }
+        playBgm();
       }
       function schedule() {
         if (!AC || musicMode === "off") return;
@@ -844,22 +908,7 @@
       }
       function scheduleStep(step, t, mode) {
         if (mode === "bgm") {
-          var block = Math.floor(step / 64);
-          if (block !== bgmBlock) { // 첫 블록은 시작 때 고른 곡 그대로, 이후 곡이 끝날 때마다 직전 곡과 다른 곡을 무작위로 선택
-            if (bgmBlock !== -1) {
-              var nxt = bgmSong;
-              while (nxt === bgmSong) nxt = Math.floor(Math.random() * BGM_SONGS.length);
-              bgmSong = nxt;
-            }
-            bgmBlock = block;
-          }
-          var song = BGM_SONGS[bgmSong], pos = step % 64;
-          var barPos = pos % 8;
-          var root = song.roots[Math.floor(pos / 8) % 8];
-          var lead = song.lead[pos];
-          if (lead) chipLead(lead, t, 0.09); // 오락실 편곡 (사용자 지시 2026-12-01): 부드러운 리드, 베이스는 삼각파, 엇박에 작은 햇
-          if (step % 2 === 0) chipBass(curTheme === "fruit" ? root + 12 : root, t, 0.11);
-          else noiseHit(t, 0.03, 0.012, 6500, 1);
+          /* MP3 BGM(1번 Vegas Glitz / 2번 Funkorama)이 재생되므로 합성 루프는 조용히 유지 */
         } else if (mode === "jackpot") {
           var jl = JACK_LEAD[step % 32];
           if (jl) chipLead(jl, t, 0.09);
@@ -2607,12 +2656,31 @@
       });
       document.addEventListener("visibilitychange", function () {
         if (!document.hidden && AC && AC.state === "suspended") AC.resume();
+        var a = getBgmAudio();
+        if (a) {
+          if (document.hidden) a.pause();
+          else if (!muted && musicMode !== "off") {
+            var p = a.play();
+            if (p && p.catch) p.catch(function () {});
+          }
+        }
       });
       $("soundBtn").addEventListener("click", function () {
         initAudio();
         muted = !muted;
         this.classList.toggle("muted", muted);
         if (masterGain) masterGain.gain.value = muted ? 0 : 0.9;
+        var a = getBgmAudio();
+        if (a) {
+          if (muted) {
+            a.pause();
+          } else {
+            var cfg = BGM_CONFIG[curTheme] || BGM_CONFIG.ocean;
+            a.volume = cfg.vol;
+            var p = a.play();
+            if (p && p.catch) p.catch(function () {});
+          }
+        }
         if (!muted) sfxButton();
       });
       $("helpBtn").addEventListener("click", function () { initAudio(); sfxButton(); $("helpModal").classList.add("open"); });
@@ -2655,7 +2723,26 @@
         }
       });
 
-      try { applyTheme("ocean", true); } catch (e) {} // 시작 테마는 고래슬롯으로 고정
+      /* 시작 테마: URL 파라미터(?theme=fruit)나 해시(#fruit)가 있으면 과일슬롯, 기본은 고래슬롯 */
+      try {
+        var sp = new URLSearchParams(window.location.search);
+        if (sp.get("theme") === "fruit" || window.location.hash.indexOf("fruit") !== -1) {
+          applyTheme("fruit", true);
+        } else {
+          applyTheme("ocean", true);
+        }
+      } catch (e) {
+        try { applyTheme("ocean", true); } catch (e2) {}
+      }
+
+      /* 첫 터치/클릭 시 오디오 컨텍스트 및 배경음 시작 */
+      function onFirstUserGesture() {
+        initAudio();
+        document.removeEventListener("pointerdown", onFirstUserGesture);
+        document.removeEventListener("keydown", onFirstUserGesture);
+      }
+      document.addEventListener("pointerdown", onFirstUserGesture, { passive: true });
+      document.addEventListener("keydown", onFirstUserGesture, { passive: true });
       try { if (state.score !== START_SCORE) setBanner("이어서 시작해요. 남은 점수 " + fmt(state.score) + "점, 잭팟은 " + fmt(state.jackpot) + "점까지 쌓여 있어요.", "", 4200); } catch (e) {}
       try { applyBetBulbs(); } catch (e) {}
       try { renderDice(6); } catch (e) {}
