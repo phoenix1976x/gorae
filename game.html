@@ -92,6 +92,20 @@
       .icon-btn.muted .off-line { display: block; }
       .icon-btn.muted .waves { display: none; }
 
+      /* ── 슬롯 전환 ─────────────────────────── */
+      .slot-switch { display: flex; gap: 4px; justify-content: center; }
+      .slot-switch .sp {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 30px; padding: 0 14px; border-radius: 999px;
+        font-size: 12.5px; text-decoration: none; color: #cfe4ff;
+        background: rgba(3, 20, 38, .6); border: 1px solid rgba(120, 190, 255, .3);
+      }
+      .slot-switch .sp.on {
+        color: #23160a; font-weight: 700;
+        background: linear-gradient(180deg, #ffe483, #f0b718);
+        border-color: #c98f00;
+      }
+
       /* ── 점수판 ─────────────────────────── */
       .scoreboard {
         display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 8px;
@@ -395,7 +409,7 @@
             <path d="M10 12.5 6.5 16 10 19.5"></path>
           </svg>
         </button>
-        <h1 id="gameTitle" title="누르면 테마가 바뀌어요">고래슬롯</h1>
+        <h1 id="gameTitle" title="누르면 럭키세븐 슬롯으로 이동해요">고래슬롯</h1>
         <button class="icon-btn" id="helpBtn" type="button" aria-label="게임 방법과 배당표">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9.2 9a2.9 2.9 0 1 1 4.3 2.55c-.9.42-1.5 1-1.5 2.05"></path>
@@ -403,6 +417,11 @@
           </svg>
         </button>
       </div>
+
+      <nav class="slot-switch" aria-label="슬롯 선택">
+        <span class="sp on" aria-current="page">🐳 고래슬롯</span>
+        <a class="sp" href="lucky7.html">7️⃣ 럭키세븐</a>
+      </nav>
 
       <section class="scoreboard" aria-label="점수판">
         <div class="meter" id="scoreMeter">
@@ -475,17 +494,17 @@
         <p>게임은 100,000점으로 시작해요. 시작 버튼을 누를 때마다 현재 <b>베팅 금액</b>만큼 차감돼요. 릴 4개가 순서대로 멈추고, 14개 라인(가로 4줄·세로 4줄·대각선 2줄·귀퉁이 3칸 대각선 4줄)에서 같은 심볼 3개 이상이 이어지면 당첨이에요.</p>
         <p><b>베팅</b> — −/+ 버튼으로 100점 단위로 2,000점까지 오르내릴 수 있어요. 베팅을 올릴 때마다 릴 테두리 전구가 양쪽 끝에서 안쪽으로 하나씩 더 켜지고, 베팅 금액은 켜진 전구 수 × 100점이에요. 당첨 배당은 베팅 금액에 비례해서 커지고(베팅 2,000점이면 배당표의 20배), 남은 점수가 베팅보다 적으면 시작할 수 없어요.</p>
         <p><b>리필</b> — 남은 점수가 최소 베팅(100점)보다 적어지면 리필 버튼이 나타나고, 누르면 100,000점으로 무료로 다시 채워져요.</p>
-        <p><b>잭팟</b> — 고래가 한 라인에 4개 맞으면 잭팟이에요. 잭팟 금액은 10,000,000점에서 시작해 플레이어들이 잃은 금액이 계속 쌓이고, 터지면 전액을 받고 10,000,000점으로 초기화돼요. 인어 4개는 5,000,000점, 상어 4개는 1,000,000점을 따로 받아요. 과일슬롯에서는 수박 4개가 잭팟, 파인애플 4개가 5,000,000점, 딸기 4개가 1,000,000점이에요.</p>
+        <p><b>잭팟</b> — 고래가 한 라인에 4개 맞으면 잭팟이에요. 잭팟 금액은 10,000,000점에서 시작해 플레이어들이 잃은 금액이 계속 쌓이고, 터지면 전액을 받고 10,000,000점으로 초기화돼요. 인어 4개는 5,000,000점, 상어 4개는 1,000,000점을 따로 받아요.</p>
         <p><b>미니게임</b> — 일반 게임에서 당첨되면 주사위 미니게임 창이 열려요. 당첨금을 걸고 주사위 눈이 작은수(1~3)인지 큰수(4~6)인지 맞히면 2배, 틀리면 건 금액을 잃어요. 최대 5연속까지 도전할 수 있고, 언제든 그냥 받을 수 있어요.</p>
         <h3>배경음악 (BGM)</h3>
-        <p>• <b>고래슬롯</b>: <i>George Street Shuffle</i> (Kevin MacLeod, CC BY 4.0)<br>• <b>과일슬롯</b>: <i>Pixel Peeker Polka</i> (Kevin MacLeod, CC BY 4.0)<br>상단 제목(고래슬롯/과일슬롯)을 누르면 테마와 함께 음악도 즉시 바뀌어요.</p>
+        <p>• <b>고래슬롯</b>: <i>George Street Shuffle</i> (Kevin MacLeod, CC BY 4.0)<br>상단 제목이나 <b>7️⃣ 럭키세븐</b> 버튼을 누르면 럭키세븐 슬롯으로 바로 넘어가요.</p>
         <h3>배당표 (베팅 100점 기준 · 베팅에 비례)</h3>
         <div id="payTable"></div>
         <h3>특수 기능</h3>
         <p><b>예시(豫示)</b> — 고래·상어·인어가 화면에 나타나면 다음 게임의 대박을 예고해요. 예시가 뜨면 조명이 깜빡이고 긴장감 있는 음악이 흐른 뒤, 다음 게임에서 큰 당첨이 이어져요.</p>
         <p><b>메모리 연타</b> — 큰 당첨은 한 번에 다 나오지 않고 메모리에 쌓였다가, 500점씩 연속으로 터지면서 지급돼요. 연타가 이어지는 동안 잭팟 테마곡이 흘러요.</p>
-        <p><b>해파리 타임 (무료 스핀)</b> — 줄맞추기와 상관없이 화면 어디든 해파리(과일: 체리)가 3개 나오면 <b>5회</b>, 4개면 <b>8회</b>, 5개 이상이면 <b>12회</b> 무료 게임에 돌입해요! 모든 당첨이 2배가 되고 특수 심볼이 자주 나타나며, 무료 게임 중 다시 3개 이상 뜨면 횟수가 추가돼요.</p>
-        <p><b>특수 타일 보너스 (스캐터)</b> — 줄맞추기가 안 돼도 화면(16칸) 어디든 <b>인어(파인애플)·고래(수박)</b>가 <b>3개 이상</b> 뜨면 즉시 보너스 점수를 받아요! 인어 3개 베팅×5배·4개↑ ×15배, 고래 3개 ×10배·4개↑ ×30배예요.</p>
+        <p><b>해파리 타임 (무료 스핀)</b> — 줄맞추기와 상관없이 화면 어디든 해파리가 3개 나오면 <b>5회</b>, 4개면 <b>8회</b>, 5개 이상이면 <b>12회</b> 무료 게임에 돌입해요! 모든 당첨이 2배가 되고 특수 심볼이 자주 나타나며, 무료 게임 중 다시 3개 이상 뜨면 횟수가 추가돼요.</p>
+        <p><b>특수 타일 보너스 (스캐터)</b> — 줄맞추기가 안 돼도 화면(16칸) 어디든 <b>고래</b>가 <b>3개 이상</b> 뜨면 즉시 보너스 점수를 받아요! 고래 3개는 베팅×10배, 4개 이상은 베팅×30배예요.</p>
         <p><b>긴장 연출</b> — 라인에 같은 심볼이 먼저 걸린 채 마지막 릴이 돌면 릴이 천천히 멈추며 긴장감이 올라가요. 특수 심볼이 확정되면 팡파레, 빗나가면 원래 음악으로 돌아와요.</p>
         <p><b>코인 분수</b> — 당첨되면 당첨 릴에서 코인이 분수처럼 솟구쳐 올라 포물선으로 떨어져 화면 아래 트레이에 쌓여요. 코인이 쌓이는 동안 당첨 점수가 빠르게 올라가고, 당첨이 클수록 코인 양과 분수 높이가 커져요. 메모리 연타 지급 때도 덩어리마다 분수가 이어져요.</p>
         <p><b>생물 이벤트</b> — 당첨되면 당첨된 생물이 자기 이벤트를 보여줘요. 고래는 화면 정면으로 돌진해 부딪히며 화면이 흔들리고 유리에 금이 가고, 상어는 입을 벌려 무는 시늉, 문어는 촉수와 먹물, 인어는 비눗방울, 해파리는 전기 번쩍임, 조개는 빛나는 진주, 해마는 빙글 도는 춤, 물고기는 떼 지어 가로지르기, 해삼은 물 뿜기를 해요. 당첨이 클수록 연출도 커져요.</p>
@@ -2246,11 +2265,10 @@
           if (SYMBOLS[cellSym].special) specials.push({ reel: r, row: row, sym: cellSym });
         }
         var SCATTER_PAY = {
-          mermaid: { p3: 500,  p4: 1500 },
           whale:   { p3: 1000, p4: 3000 }
         };
         var scatterBase = 0, scatterHits = [];
-        ["whale", "mermaid"].forEach(function (sk) {
+        ["whale"].forEach(function (sk) {
           var cnt = counts[sk];
           if (cnt >= 3) {
             var spAmt = cnt >= 4 ? SCATTER_PAY[sk].p4 : SCATTER_PAY[sk].p3;
@@ -2815,7 +2833,7 @@
       try { if (state.score !== START_SCORE) setBanner("이어서 시작해요. 남은 점수 " + fmt(state.score) + "점, 잭팟은 " + fmt(state.jackpot) + "점까지 쌓여 있어요.", "", 4200); } catch (e) {}
       try { applyBetBulbs(); } catch (e) {}
       try { renderDice(6); } catch (e) {}
-      $("gameTitle").addEventListener("click", function () { sfxButton(); applyTheme(curTheme === "fruit" ? "ocean" : "fruit"); });
+      $("gameTitle").addEventListener("click", function () { sfxButton(); window.location.href = "lucky7.html"; });
 
       render();
     </script>
