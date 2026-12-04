@@ -133,22 +133,32 @@
 
   /* 상단 배당 스트립 */
   .wins {
-    flex: 0 0 auto; height: 32px; display: flex; align-items: center; gap: 6px; padding: 0 7px;
+    position: relative;
+    flex: 0 0 auto; height: 32px; display: flex; align-items: center; gap: 5px; padding: 0 6px;
     border-radius: 5px;
     background: linear-gradient(180deg, #eef3f8, #b9c6d4 40%, #8e9cad 100%);
     border: 1px solid #6d7a89;
     box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 1px 3px rgba(0, 0, 0, .45);
     overflow: hidden;
   }
-  .wins .lbl { font-size: 8px; letter-spacing: .16em; color: #4a5568; flex: 0 0 auto; }
+  .wins .lbl { font-size: 7.5px; letter-spacing: .1em; color: #4a5568; flex: 0 0 auto; }
   .wins .row {
-    display: flex; align-items: center; gap: 14px; overflow-x: auto; overflow-y: hidden;
+    display: flex; align-items: center; gap: 9px; overflow-x: auto; overflow-y: hidden;
     scrollbar-width: none; flex: 1 1 auto; -webkit-overflow-scrolling: touch;
+    padding-right: 10px;
   }
   .wins .row::-webkit-scrollbar { display: none; }
-  .wins .item { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
-  .wins .item svg { width: 16px; height: 16px; display: block; flex: 0 0 auto; }
-  .wins .item i { font-style: normal; font-size: 9.5px; color: #7a1b1b; font-weight: 700; margin-left: 5px; white-space: nowrap; }
+  .wins .item { display: flex; align-items: center; gap: 1px; flex: 0 0 auto; }
+  .wins .item svg { width: 15px; height: 15px; display: block; flex: 0 0 auto; }
+  .wins .item i { font-style: normal; font-size: 9px; color: #7a1b1b; font-weight: 700; margin-left: 3px; white-space: nowrap; }
+  /* 오른쪽 끝이 잘려 보이지 않게 부드럽게 페이드 (끝까지 스크롤하면 사라짐) */
+  .wins::after {
+    content: ""; position: absolute; top: 1px; right: 1px; bottom: 1px; width: 22px;
+    border-radius: 0 4px 4px 0; pointer-events: none; opacity: 0; transition: opacity .18s ease;
+    background: linear-gradient(90deg, rgba(160, 174, 189, 0), rgba(150, 165, 182, .96) 72%, #98a6b6 100%);
+  }
+  .wins.can-scroll::after { opacity: 1; }
+  .wins.at-end::after { opacity: 0; }
 
   /* 릴 창 + 레버 */
   .mid { flex: 0 0 auto; display: flex; gap: 5px; }
@@ -216,43 +226,58 @@
     font-size: 11.5px;
   }
 
-  /* 레버 */
-  .lever-col { flex: 0 0 42px; position: relative; display: flex; justify-content: center; }
+  /* 레버 — 프레임 오른쪽 중간 높이의 고정축 + 위로 뻗은 짧은 은색 손잡이(빨간 공이 맨 위) */
+  .lever-col { flex: 0 0 40px; position: relative; }
+  /* 축 장착대(프레임 오른쪽에 붙은 금색 브래킷) — 손잡이가 돌아가도 축은 이 자리에 고정 */
   .lever-mount {
-    position: absolute; top: 6px; left: 50%; width: 26px; height: 14px; transform: translateX(-50%);
-    border-radius: 7px;
-    background: linear-gradient(180deg, #f2f6fa, #9aa7b6 55%, #5c6673);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 2px 4px rgba(0, 0, 0, .6);
+    position: absolute; left: 0; top: 46%; width: 30px; height: 18px;
+    transform: translate(-50%, -50%); border-radius: 9px; z-index: 4;
+    background: linear-gradient(180deg, #fff8d8 0%, #f7d15a 22%, #d99b1c 48%, #ffe9a6 60%, #b47a11 84%, #7d4f08 100%);
+    box-shadow: 0 3px 7px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .7) inset, 0 -2px 4px rgba(60, 30, 0, .55) inset;
+  }
+  .lever-mount::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 13px; height: 9px; margin: -4.5px 0 0 -6.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 42% 32%, #6a5a3a, #241a08 70%);
+    box-shadow: 0 0 0 1px rgba(255, 236, 170, .45), 0 1px 2px rgba(255, 255, 255, .3) inset;
   }
   .lever {
-    position: absolute; top: 12px; left: 50%; width: 42px; height: calc(100% - 26px);
-    transform: translateX(-50%); touch-action: none; cursor: grab;
+    position: absolute; left: 0; top: 46%; width: 76px; height: 112px;
+    transform: translate(-50%, -100%); touch-action: none; cursor: grab; z-index: 3;
   }
+  .lever:focus-visible { outline: 2px solid #ffd45e; outline-offset: 2px; border-radius: 8px; }
   .lever-arm {
-    position: absolute; inset: 0; transform-origin: 50% 6px; transform: rotate(0deg);
-    transition: transform .42s cubic-bezier(.22, 1.5, .42, 1);
+    position: absolute; left: 50%; bottom: 0; width: 36px; height: 72px; margin-left: -18px;
+    transform-origin: 50% 100%; transform: rotate(26deg);
+    transition: transform .34s cubic-bezier(.24, 1.5, .44, 1);
   }
   .lever.dragging .lever-arm { transition: none; }
   .lever-rod {
-    position: absolute; top: 4px; left: 50%; width: 9px; height: calc(100% - 44px); transform: translateX(-50%);
+    position: absolute; bottom: 0; left: 50%; width: 10px; height: 38px; margin-left: -5px;
     border-radius: 5px;
-    background: linear-gradient(90deg, #4a525c, #d7dee6 32%, #7d8794 55%, #23282f 100%);
-    box-shadow: 0 3px 6px rgba(0, 0, 0, .55);
+    background: linear-gradient(90deg, #4d555f 0%, #e8eef5 22%, #ffffff 36%, #b3bdc9 54%, #6a7480 76%, #262b31 100%);
+    box-shadow: 0 3px 7px rgba(0, 0, 0, .5), 0 0 0 1px rgba(0, 0, 0, .28);
+  }
+  .lever-rod::after {           /* 공 아래 금색 테 */
+    content: ""; position: absolute; left: 50%; top: -4px; width: 17px; height: 10px; margin-left: -8.5px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #fff6d2, #efc132 40%, #96670f);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .55);
   }
   .lever-knob {
-    position: absolute; bottom: 2px; left: 50%; width: 27px; height: 27px; margin-left: -13.5px;
+    position: absolute; bottom: 35px; left: 50%; width: 32px; height: 32px; margin-left: -16px;
     border-radius: 50%;
-    background: radial-gradient(38% 34% at 34% 28%, #ff9b90 0%, #f02b1c 38%, #a80b04 78%, #5d0300 100%);
-    box-shadow: 0 3px 8px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .45) inset;
+    background: radial-gradient(38% 34% at 34% 26%, #ffb3a8 0%, #f5321f 38%, #ab0c04 76%, #590200 100%);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .5) inset, 0 -2px 6px rgba(90, 0, 0, .55) inset;
   }
   .lever-knob::after {
-    content: ""; position: absolute; top: 4px; left: 6px; width: 8px; height: 6px;
-    border-radius: 50%; background: rgba(255, 255, 255, .75); filter: blur(1px);
+    content: ""; position: absolute; top: 4px; left: 6px; width: 9px; height: 7px;
+    border-radius: 50%; background: rgba(255, 255, 255, .78); filter: blur(1px);
   }
   .lever-hint {
-    position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%);
+    position: absolute; left: 0; top: calc(46% + 13px); width: 100%; text-align: center;
     font-size: 8px; color: #ffd987; white-space: nowrap; opacity: .8;
-    animation: hintBlink 2.4s ease-in-out infinite;
+    animation: hintBlink 2.4s ease-in-out infinite; pointer-events: none;
   }
   @keyframes hintBlink { 0%, 100% { opacity: .35; } 50% { opacity: .95; } }
 
@@ -1275,9 +1300,11 @@
     $("helpPay").innerHTML = html;
   }
 
-  /* 레버 */
+  /* 레버 — 위로 솬은 짧은 손잡이(빨간 공이 맨 위)를 아래로 당기면 축을 중심으로
+     짧은 원을 그리며 공이 내려가고, 손을 때면 스프링처럼 되돌아오면서 릴이 돌아간다. */
   var lever = $("lever"), leverArm = $("leverArm");
-  var pull = { active: false, startY: 0, angle: 0, moved: 0 };
+  var LEVER_REST = 26, LEVER_MAX = 52;   /* 쉼 각도 / 최대 당김 각도(도) */
+  var pull = { active: false, startY: 0, angle: LEVER_REST, moved: 0 };
 
   function setLeverAngle(a) {
     pull.angle = a;
@@ -1285,7 +1312,18 @@
   }
   function leverSpringBack() {
     lever.classList.remove("dragging");
-    setLeverAngle(0);
+    leverArm.style.transition = "";
+    setLeverAngle(LEVER_REST);
+  }
+  /* 톡 치기만 해도 손잡이가 내려갔다 올라오는 맛을 준다 */
+  function kickLever() {
+    lever.classList.remove("dragging");
+    leverArm.style.transition = "transform .12s cubic-bezier(.5, 0, .8, .5)";
+    setLeverAngle(LEVER_MAX);
+    setTimeout(function () {
+      leverArm.style.transition = "";
+      setLeverAngle(LEVER_REST);
+    }, 130);
   }
 
   lever.addEventListener("pointerdown", function (e) {
@@ -1301,15 +1339,16 @@
     if (!pull.active) return;
     var dy = e.clientY - pull.startY;
     pull.moved = Math.max(pull.moved, Math.abs(dy));
-    setLeverAngle(clamp(dy * 0.85, 0, 72));
+    setLeverAngle(LEVER_REST + clamp(dy * 0.45, 0, LEVER_MAX - LEVER_REST));
     e.preventDefault();
   });
   function endPull(e) {
     if (!pull.active) return;
     pull.active = false;
-    var go = pull.moved > 16 || pull.angle > 10;
-    leverSpringBack();
-    if (go) spin();
+    var dragged = pull.angle - LEVER_REST > 8;
+    var tap = pull.moved < 10;
+    if (tap) kickLever(); else leverSpringBack();
+    if (dragged || tap) spin();
     if (e && e.pointerId !== undefined) { try { lever.releasePointerCapture(e.pointerId); } catch (err) {} }
   }
   lever.addEventListener("pointerup", endPull);
@@ -1318,8 +1357,24 @@
   window.addEventListener("pointerup", endPull);
   window.addEventListener("pointercancel", endPull);
   lever.addEventListener("keydown", function (e) {
-    if (e.key === " " || e.key === "Enter") { e.preventDefault(); spin(); }
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      if (state.busy) return;
+      kickLever();
+      spin();
+    }
   });
+
+  /* 배당 스트립: 넘칠 땐 오른쪽 페이드를 켜고, 끝까지 스크롤하면 끈다 */
+  function syncWinsFade() {
+    var strip = document.querySelector(".wins"), row = $("winsRow");
+    if (!strip || !row) return;
+    var over = row.scrollWidth - row.clientWidth - 2;
+    strip.classList.toggle("can-scroll", over > 4 && row.scrollLeft < over - 2);
+    strip.classList.toggle("at-end", over > 4 && row.scrollLeft >= over - 2);
+  }
+  $("winsRow").addEventListener("scroll", syncWinsFade, { passive: true });
+  window.addEventListener("resize", syncWinsFade);
 
   /* 버튼 */
   $("spinBtn").addEventListener("click", function () { spin(); });
@@ -1376,13 +1431,14 @@
   buildBulbs();
   buildWinsRow();
   buildHelpPay();
+  syncWinsFade();
   setMuted(state.muted);
   buildReels();
   drawLines([]);
   sizeFx();
   render();
   setTimeout(function () { banner("빨간 레버를 당기거나 SPIN을 눌러 시작하세요!", false, 3400); }, 420);
-  window.addEventListener("load", function () { layout(); });
+  window.addEventListener("load", function () { layout(); syncWinsFade(); });
   if (window.ResizeObserver) {
     try { new ResizeObserver(function () { if (!state.busy) layout(); }).observe(reelsEl); } catch (e) {}
   }
