@@ -484,7 +484,8 @@
         <h3>특수 기능</h3>
         <p><b>예시(豫示)</b> — 고래·상어·인어가 화면에 나타나면 다음 게임의 대박을 예고해요. 예시가 뜨면 조명이 깜빡이고 긴장감 있는 음악이 흐른 뒤, 다음 게임에서 큰 당첨이 이어져요.</p>
         <p><b>메모리 연타</b> — 큰 당첨은 한 번에 다 나오지 않고 메모리에 쌓였다가, 500점씩 연속으로 터지면서 지급돼요. 연타가 이어지는 동안 잭팟 테마곡이 흘러요.</p>
-        <p><b>해파리 타임</b> — 해파리 3개 이상이 나오면 돌입! 무료 게임 5회 동안 모든 당첨이 2배가 되고 특수 심볼이 자주 나타나요. 해파리 타임에 상어·고래가 뜨면 초대박 기회예요.</p>
+        <p><b>해파리 타임 (무료 스핀)</b> — 줄맞추기와 상관없이 화면 어디든 해파리(과일: 체리)가 3개 나오면 <b>5회</b>, 4개면 <b>8회</b>, 5개 이상이면 <b>12회</b> 무료 게임에 돌입해요! 모든 당첨이 2배가 되고 특수 심볼이 자주 나타나며, 무료 게임 중 다시 3개 이상 뜨면 횟수가 추가돼요.</p>
+        <p><b>특수 타일 보너스 (스캐터)</b> — 줄맞추기가 안 돼도 화면(16칸) 어디든 같은 특수 타일이 <b>4개 이상</b> 뜨면 즉시 보너스 점수를 받아요! 상어(딸기) 4개 베팅×10배·5개↑ ×25배, 인어(파인애플) 4개 ×15배·5개↑ ×40배, 고래(수박) 4개 ×25배·5개↑ ×60배예요.</p>
         <p><b>긴장 연출</b> — 라인에 같은 심볼이 먼저 걸린 채 마지막 릴이 돌면 릴이 천천히 멈추며 긴장감이 올라가요. 특수 심볼이 확정되면 팡파레, 빗나가면 원래 음악으로 돌아와요.</p>
         <p><b>코인 분수</b> — 당첨되면 당첨 릴에서 코인이 분수처럼 솟구쳐 올라 포물선으로 떨어져 화면 아래 트레이에 쌓여요. 코인이 쌓이는 동안 당첨 점수가 빠르게 올라가고, 당첨이 클수록 코인 양과 분수 높이가 커져요. 메모리 연타 지급 때도 덩어리마다 분수가 이어져요.</p>
         <p><b>생물 이벤트</b> — 당첨되면 당첨된 생물이 자기 이벤트를 보여줘요. 고래는 화면 정면으로 돌진해 부딪히며 화면이 흔들리고 유리에 금이 가고, 상어는 입을 벌려 무는 시늉, 문어는 촉수와 먹물, 인어는 비눗방울, 해파리는 전기 번쩍임, 조개는 빛나는 진주, 해마는 빙글 도는 춤, 물고기는 떼 지어 가로지르기, 해삼은 물 뿜기를 해요. 당첨이 클수록 연출도 커져요.</p>
@@ -2212,11 +2213,28 @@
             total += best.amt; wins.push(best);
           }
         });
+        var counts = { shark: 0, mermaid: 0, whale: 0 };
         for (var r = 0; r < 4; r++) for (var row = 0; row < 4; row++) {
-          if (g[r][row] === "jellyfish") jelly++;
-          if (SYMBOLS[g[r][row]].special) specials.push({ reel: r, row: row, sym: g[r][row] });
+          var cellSym = g[r][row];
+          if (cellSym === "jellyfish") jelly++;
+          if (counts[cellSym] !== undefined) counts[cellSym]++;
+          if (SYMBOLS[cellSym].special) specials.push({ reel: r, row: row, sym: cellSym });
         }
-        return { total: total, wins: wins, jelly: jelly, specials: specials };
+        var SCATTER_PAY = {
+          shark:   { p4: 1000, p5: 2500 },
+          mermaid: { p4: 1500, p5: 4000 },
+          whale:   { p4: 2500, p5: 6000 }
+        };
+        var scatterBase = 0, scatterHits = [];
+        ["whale", "mermaid", "shark"].forEach(function (sk) {
+          var cnt = counts[sk];
+          if (cnt >= 4) {
+            var spAmt = cnt >= 5 ? SCATTER_PAY[sk].p5 : SCATTER_PAY[sk].p4;
+            scatterBase += spAmt;
+            scatterHits.push({ sym: sk, count: cnt, baseAmt: spAmt });
+          }
+        });
+        return { total: total, wins: wins, jelly: jelly, specials: specials, scatterBase: scatterBase, scatterHits: scatterHits };
       }
 
       /* ═══════════ 게임 진행 ═══════════ */
@@ -2468,7 +2486,8 @@
 
         var result = evaluate(grid);
         var mult = freeSpin ? 2 : 1;
-        var totalWin = result.total * betMult() * mult; // 배당은 베팅 금액에 비례
+        var scatterWin = result.scatterBase * betMult() * mult;
+        var totalWin = (result.total + result.scatterBase) * betMult() * mult; // 배당 + 스캐터 보너스
         var jackpotHit = result.wins.some(function (w) { return w.count === 4 && w.sym === "whale"; }); // 잭팟은 고래 4개 한 라인만 (사용자 지시 2026-11-30)
         var mermaid4 = result.wins.some(function (w) { return w.count === 4 && w.sym === "mermaid"; }); // 인어 4개 = 고정 5,000,000점
         var shark4 = result.wins.some(function (w) { return w.count === 4 && w.sym === "shark"; }); // 상어 4개 = 고정 1,000,000점
@@ -2480,20 +2499,41 @@
           else sfxMiss();
         }
 
-        // 해파리 타임 발동
-        var newJelly = false;
-        if (result.jelly >= 3 && state.jellySpins === 0 && !freeSpin) {
-          state.jellySpins = 5; newJelly = true;
+        // 해파리 타임 발동 (3개 5회 / 4개 8회 / 5개↑ 12회, 무료 게임 중 재등장 시 추가)
+        var newJelly = false, addedJelly = 0;
+        var jellyAward = result.jelly >= 5 ? 12 : (result.jelly === 4 ? 8 : (result.jelly === 3 ? 5 : 0));
+        if (jellyAward > 0) {
+          if (state.jellySpins === 0 && !freeSpin) {
+            state.jellySpins = jellyAward; newJelly = true;
+          } else if (freeSpin) {
+            state.jellySpins += jellyAward; addedJelly = jellyAward;
+          }
+        }
+
+        if (result.scatterHits && result.scatterHits.length > 0) {
+          result.scatterHits.forEach(function (sh) {
+            result.specials.forEach(function (sp) {
+              if (sp.sym === sh.sym) {
+                var scCell = cellMap[sp.reel][sp.row];
+                if (scCell) scCell.classList.add("special-hit");
+              }
+            });
+          });
         }
 
         if (totalWin > 0) {
           markWins(result.wins);
           // 생물 이벤트를 먼저 보여준 뒤에 코인 분수·연타 등 지급 연출이 이어진다 (당첨 표시는 지급 연출과 함께 롤링된다)
           var heroWin = pickHeroWin(result);
-          if (heroWin) {
+          var heroSym = heroWin ? heroWin.sym : (result.scatterHits && result.scatterHits.length > 0 ? result.scatterHits[0].sym : null);
+          if (heroSym) {
             state.eventPlaying = true; render();
-            await playCreatureEvent(heroWin.sym, totalWin, result);
+            await playCreatureEvent(heroSym, totalWin, result);
             state.eventPlaying = false; render();
+          }
+          if (result.scatterHits && result.scatterHits.length > 0) {
+            var shTop = result.scatterHits[0];
+            setBanner("스캐터 보너스! " + SYMBOLS[shTop.sym].name + " " + shTop.count + "개 출현! +" + fmt(scatterWin) + "점", "big", 2600);
           }
           await payOut(totalWin, result);
         } else {
@@ -2519,6 +2559,11 @@
           var cc = cellMap[sp.reel][sp.row]; if (cc) cc.classList.add("special-hit");
           setBanner("예시! " + SYMBOLS[sp.sym].name + "가 다음 게임의 대박을 예고합니다!", "yesi");
         }
+        if (addedJelly > 0) {
+          sfxFanfare(false);
+          setBanner("해파리 타임 연장! 무료 게임 +" + addedJelly + "회 추가!", "jelly", 2400);
+          render();
+        }
         if (newJelly) {
           if (totalWin === 0) { // 라인 당첨 없이 해파리 타임만 발동한 경우에도 해파리 이벤트를 보여준다
             state.eventPlaying = true; render();
@@ -2527,7 +2572,7 @@
           }
           sfxFanfare(true); flashScreen(2);
           setBulbs("lit");
-          setBanner("해파리 타임 돌입! 무료 게임 5회 · 당첨 2배!", "jelly", 3000);
+          setBanner("해파리 타임 돌입! 무료 게임 " + state.jellySpins + "회 · 당첨 2배!", "jelly", 3000);
           var jc = reelCellCenter(1, 1);
           coinFountain(jc.x, jc.y, 26, 0.85);
           burstAt(jc.x, jc.y, ["#ff5da2", "#37e0ff", "#ffd34d", "#b388ff"], 30);
