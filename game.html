@@ -400,7 +400,7 @@
             <path d="M10 12.5 6.5 16 10 19.5"></path>
           </svg>
         </button>
-        <h1 id="gameTitle" title="누르면 럭키세븐 슬롯으로 이동해요">고래슬롯</h1>
+        <h1 id="gameTitle">고래슬롯</h1>
         <button class="icon-btn" id="helpBtn" type="button" aria-label="게임 방법과 배당표">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9.2 9a2.9 2.9 0 1 1 4.3 2.55c-.9.42-1.5 1-1.5 2.05"></path>
@@ -484,7 +484,7 @@
         <p><b>잭팟</b> — 고래가 한 라인에 4개 맞으면 잭팟이에요. 잭팟 금액은 10,000,000점에서 시작해 플레이어들이 잃은 금액이 계속 쌓이고, 터지면 전액을 받고 10,000,000점으로 초기화돼요. 인어 4개는 5,000,000점, 상어 4개는 1,000,000점을 따로 받아요.</p>
         <p><b>미니게임</b> — 일반 게임에서 당첨되면 가위바위보 미니게임 창이 열려요. 당첨금을 걸고 가위·바위·보를 이기면 2배, 비기면 무승부로 다시 도전할 수 있고, 지면 건 금액을 잃어요. 최대 5연속까지 도전할 수 있고, 언제든 그냥 받을 수 있어요.</p>
         <h3>배경음악 (BGM)</h3>
-        <p>• <b>고래슬롯</b>: <i>George Street Shuffle</i> (Kevin MacLeod, CC BY 4.0)<br>상단 제목이나 <b>7️⃣ 럭키세븐</b> 버튼을 누르면 럭키세븐 슬롯으로 바로 넘어가요.</p>
+        <p>• <b>고래슬롯</b>: <i>George Street Shuffle</i> (Kevin MacLeod, CC BY 4.0)</p>
         <h3>배당표 (베팅 100점 기준 · 베팅에 비례)</h3>
         <div id="payTable"></div>
         <h3>특수 기능</h3>
@@ -2830,7 +2830,6 @@
       try { if (state.score !== START_SCORE) setBanner("이어서 시작해요. 남은 점수 " + fmt(state.score) + "점, 잭팟은 " + fmt(state.jackpot) + "점까지 쌓여 있어요.", "", 4200); } catch (e) {}
       try { applyBetBulbs(); } catch (e) {}
       try { ensureRpsFrame(); } catch (e) {}
-      $("gameTitle").addEventListener("click", function () { sfxButton(); window.location.href = "lucky7.html"; });
 
       render();
     </script>
