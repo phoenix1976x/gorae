@@ -2322,7 +2322,7 @@
         var f = $("rpsFrame");
         if (!f.getAttribute("src")) {
           var origin = location.origin && location.origin !== "null" ? location.origin : "*";
-          f.src = "./rps/index.html?embed=1&parentOrigin=" + encodeURIComponent(origin);
+          f.src = "./rps/index.html?v=2&embed=1&parentOrigin=" + encodeURIComponent(origin);
         }
       }
       function openMini(amount) {
