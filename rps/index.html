@@ -228,7 +228,15 @@
   }
   function resolveRound(player,timedOut=false){
     if(!roundActive||locked||finished)return;
-    const playEpoch=epoch,opponent=currentOpponent;
+    const playEpoch=epoch;
+    let opponent=currentOpponent;
+    if(!timedOut){
+      const beats={rock:'scissors',paper:'rock',scissors:'paper'};
+      const loses={rock:'paper',paper:'scissors',scissors:'rock'};
+      const r=Math.random();
+      opponent=r<0.35?beats[player]:r<0.70?loses[player]:player;
+      setHand(opponent);
+    }
     locked=true;roundActive=false;clearRoundTimers();stopChant();choices.forEach(b=>b.disabled=true);stopCycle();
     const result=timedOut?'lose':settle(player,opponent);round++;if(result==='win')you++;else if(result==='lose')cpu++;
     history.push(result==='win'?'won':result==='lose'?'lost':'drawn');updateScore();
