@@ -282,23 +282,12 @@
       .modal-card h2 { margin: 0 0 4px; font-size: 22px; color: #ffe98a; font-weight: 400; }
       .modal-card h3 { margin: 16px 0 6px; font-size: 17px; color: #7fd4ff; font-weight: 400; }
       .modal-card p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.55; color: #d9f1ff; font-family: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
-      .mini-card { text-align: center; }
-      .mini-dice { width: 104px; height: 104px; margin: 10px auto; background: linear-gradient(145deg, #ffffff, #dfe6ee); border-radius: 20px; border: 3px solid #b98a2f; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 14px; box-sizing: border-box; box-shadow: 0 6px 14px rgba(0,0,0,.35); }
-      .mini-dice .pip { width: 72%; height: 72%; margin: auto; border-radius: 50%; }
-      .mini-dice .pip.on { background: #22303e; }
-      .mini-dice.four .pip.on { background: #d8453a; }
-      .mini-dice.one .pip.on { background: #d8453a; width: 96%; height: 96%; }
-      .mini-dice.win { border-color: #ffd34d; box-shadow: 0 0 18px rgba(255, 211, 77, .8); }
-      .mini-dice.lose { border-color: #5a6b7d; filter: grayscale(.55); box-shadow: none; }
-      @keyframes diceTumble { 0% { transform: rotate(0deg) translate(0, 0); } 20% { transform: rotate(17deg) translate(5px, -11px); } 40% { transform: rotate(-14deg) translate(-6px, -4px); } 60% { transform: rotate(12deg) translate(4px, -13px); } 80% { transform: rotate(-8deg) translate(-3px, -3px); } 100% { transform: rotate(0deg) translate(0, 0); } }
-      .mini-dice.rolling { animation: diceTumble .22s linear infinite; }
-      @keyframes diceLand { 0% { transform: translateY(-15px) scale(1.05); } 55% { transform: translateY(2px) scale(.98); } 100% { transform: translateY(0) scale(1); } }
-      .mini-dice.land { animation: diceLand .3s ease-out; }
-      .mini-pot { font-size: 19px; color: #ffd34d; margin: 4px 0 10px; }
-      .mini-btns { display: flex; gap: 10px; }
-      .mini-btn { flex: 1; padding: 12px 0; border: none; border-radius: 14px; font-size: 20px; line-height: 1.25; color: #fff; cursor: pointer; font-family: inherit; }
-      .mini-btn.small { background: #2f6fdb; }
-      .mini-btn.big { background: #d8453a; }
+      .mini-card { text-align: center; padding: 12px; }
+      .mini-rps-frame { width: 100%; height: min(58svh, 520px); border: 0; border-radius: 16px; background: #071324; display: block; margin: 6px 0 8px; }
+      .mini-pot { font-size: 18px; color: #ffd34d; margin: 2px 0 6px; }
+      .mini-btns { display: flex; gap: 8px; }
+      .mini-btn { flex: 1; padding: 11px 0; border: none; border-radius: 12px; font-size: 17px; line-height: 1.2; color: #fff; cursor: pointer; font-family: inherit; }
+      .mini-btn.challenge { background: linear-gradient(180deg, #ff6b57, #d8453a); box-shadow: 0 3px 0 #7b1e17; }
       .mini-btn:disabled { opacity: .45; }
       .mini-collect { width: 100%; margin-top: 10px; padding: 11px 0; border-radius: 12px; border: 2px solid #b98a2f; background: #12365e; color: #ffe98a; font-size: 18px; cursor: pointer; font-family: inherit; }
       .mini-collect:disabled { opacity: .45; }
@@ -368,7 +357,7 @@
       @media (prefers-reduced-motion: reduce) {
         .bulbs.chase .bulb, .cell.win .tile, .banner.yesi, .spin-btn.ready,
         .jackpot-overlay .rays, .jackpot-overlay .big-text, .reel-frame.tension,
-        .cabinet.shake-hard, .cabinet.shake-mega, .mini-dice.rolling, .mini-dice.land, .jackpot-screen .js-rays, .jackpot-screen .js-title { animation: none !important; }
+        .cabinet.shake-hard, .cabinet.shake-mega, .jackpot-screen .js-rays, .jackpot-screen .js-title { animation: none !important; }
       }
       .jackpot-strip { margin: 8px 2px 0; padding: 7px 10px; border-radius: 12px; text-align: center; font-weight: 900; letter-spacing: .06em; color: #5b3a00; background: linear-gradient(180deg, #ffe98a, #ffc93c); border: 2px solid #b98a2f; box-shadow: 0 0 14px rgba(255, 201, 60, .45); font-size: 17px; }
       .jackpot-strip span { font-variant-numeric: tabular-nums; }
@@ -473,13 +462,12 @@
     </div>
     <div class="modal" id="miniModal" role="dialog" aria-modal="true" aria-labelledby="miniTitle">
       <div class="modal-card mini-card">
-        <h2 id="miniTitle">미니게임 · 주사위 큰수? 작은수?</h2>
-        <p>당첨금을 걸고 주사위를 굴려요. 눈 1~3은 작은수, 4~6은 큰수예요. 맞히면 건 금액의 2배, 틀리면 건 금액을 잃어요. 최대 5연속까지 도전할 수 있어요.</p>
-        <div class="mini-dice" id="miniDice"></div>
+        <h2 id="miniTitle">미니게임 · 손끝 대결 가위바위보</h2>
+        <p style="font-size:13px;margin-bottom:4px;">당첨금을 걸고 가위바위보에 도전해요! 이기면 2배, 비기면 다시 도전, 지거나 시간 초과 시 건 금액을 잃어요. (최대 5연속)</p>
         <div class="mini-pot" id="miniPot">건 금액 0점</div>
+        <iframe class="mini-rps-frame" id="rpsFrame" title="가위바위보 미니게임" allow="autoplay"></iframe>
         <div class="mini-btns">
-          <button type="button" class="mini-btn small" id="miniSmall">작은수<br>1~3</button>
-          <button type="button" class="mini-btn big" id="miniBig">큰수<br>4~6</button>
+          <button type="button" class="mini-btn challenge" id="miniChallenge">✊ 가위바위보 도전 (2배)</button>
         </div>
         <button type="button" class="mini-collect" id="miniCollect">그냥 받기</button>
         <p class="mini-msg" id="miniMsg"></p>
@@ -492,7 +480,7 @@
         <p><b>베팅</b> — −/+ 버튼으로 100점 단위로 2,000점까지 오르내릴 수 있어요. 베팅을 올릴 때마다 릴 테두리 전구가 양쪽 끝에서 안쪽으로 하나씩 더 켜지고, 베팅 금액은 켜진 전구 수 × 100점이에요. 당첨 배당은 베팅 금액에 비례해서 커지고(베팅 2,000점이면 배당표의 20배), 남은 점수가 베팅보다 적으면 시작할 수 없어요.</p>
         <p><b>리필</b> — 남은 점수가 최소 베팅(100점)보다 적어지면 리필 버튼이 나타나고, 누르면 100,000점으로 무료로 다시 채워져요.</p>
         <p><b>잭팟</b> — 고래가 한 라인에 4개 맞으면 잭팟이에요. 잭팟 금액은 10,000,000점에서 시작해 플레이어들이 잃은 금액이 계속 쌓이고, 터지면 전액을 받고 10,000,000점으로 초기화돼요. 인어 4개는 5,000,000점, 상어 4개는 1,000,000점을 따로 받아요.</p>
-        <p><b>미니게임</b> — 일반 게임에서 당첨되면 주사위 미니게임 창이 열려요. 당첨금을 걸고 주사위 눈이 작은수(1~3)인지 큰수(4~6)인지 맞히면 2배, 틀리면 건 금액을 잃어요. 최대 5연속까지 도전할 수 있고, 언제든 그냥 받을 수 있어요.</p>
+        <p><b>미니게임</b> — 일반 게임에서 당첨되면 가위바위보 미니게임 창이 열려요. 당첨금을 걸고 가위·바위·보를 이기면 2배, 비기면 무승부로 다시 도전할 수 있고, 지면 건 금액을 잃어요. 최대 5연속까지 도전할 수 있고, 언제든 그냥 받을 수 있어요.</p>
         <h3>배경음악 (BGM)</h3>
         <p>• <b>고래슬롯</b>: <i>George Street Shuffle</i> (Kevin MacLeod, CC BY 4.0)<br>상단 제목이나 <b>7️⃣ 럭키세븐</b> 버튼을 누르면 럭키세븐 슬롯으로 바로 넘어가요.</p>
         <h3>배당표 (베팅 100점 기준 · 베팅에 비례)</h3>
@@ -2318,99 +2306,110 @@
           svg.appendChild(pl);
         });
       }
-      /* ═══════════ 미니게임: 큰수·작은수 더블업 (오락실 방식) ═══════════ */
+      /* ═══════════ 미니게임: 손끝 대결 가위바위보 더블업 ═══════════ */
       var miniOpen = false, miniPot = 0, miniRound = 0, miniBusy = false, miniStaked = false, miniAsked = false;
+      var rpsReady = false, rpsSessionSeq = 0;
       function miniPotRender() {
         $("miniPot").textContent = miniRound === 0
           ? "걸린 금액 " + fmt(miniPot) + "점"
           : "현재 " + fmt(miniPot) + "점 · " + miniRound + "연속 성공 (최대 5회)";
+        $("miniChallenge").textContent = miniRound === 0
+          ? "✊ 가위바위보 도전 (2배)"
+          : "✊ 한 번 더 도전 (" + fmt(miniPot * 2) + "점)";
         $("miniCollect").textContent = miniRound === 0 ? "그냥 받기" : "받기 (" + fmt(miniPot) + "점)";
       }
-      var DICE_PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
-      function renderDice(n) { // 주사위 눈을 점 무늬로 그린다 (1과 4는 빨간 눈)
-        var el = $("miniDice"); if (!el) return;
-        var on = DICE_PIPS[n] || [], html = "";
-        for (var i = 1; i <= 9; i++) html += '<span class="pip' + (on.indexOf(i) >= 0 ? " on" : "") + '"></span>';
-        el.innerHTML = html;
-        el.classList.toggle("one", n === 1);
-        el.classList.toggle("four", n === 4);
+      function ensureRpsFrame() {
+        var f = $("rpsFrame");
+        if (!f.getAttribute("src")) {
+          var origin = location.origin && location.origin !== "null" ? location.origin : "*";
+          f.src = "./rps/index.html?embed=1&parentOrigin=" + encodeURIComponent(origin);
+        }
       }
       function openMini(amount) {
         miniOpen = true; miniPot = amount; miniRound = 0; miniBusy = false; miniStaked = false;
-        $("miniDice").className = "mini-dice";
-        renderDice(6);
-        $("miniMsg").textContent = "당첨금 " + fmt(amount) + "점을 걸고 주사위를 굴릴까요? 그냥 받으면 이대로 끝나요.";
+        ensureRpsFrame();
+        $("miniChallenge").disabled = false;
+        $("miniCollect").disabled = false;
+        $("miniMsg").textContent = "당첨금 " + fmt(amount) + "점을 걸고 가위바위보에 도전할까요? 그냥 받으면 이대로 끝나요.";
         miniPotRender();
         $("miniModal").classList.add("open");
         setBulbs("chase");
       }
       function closeMini(gained) {
-        miniOpen = false;
+        miniOpen = false; miniBusy = false;
         $("miniModal").classList.remove("open");
+        try {
+          var f = $("rpsFrame");
+          if (f && f.contentWindow) f.contentWindow.postMessage({ type: "rps:mute", muted: true }, "*");
+        } catch (e) {}
+        setMusicMode(state.jellySpins > 0 ? "jelly" : "bgm");
         setBulbs("");
         render();
-        if (gained > 0) setBanner("미니게임으로 " + fmt(gained) + "점 획득!", "big", 2400);
-        // 자동 모드에서 물어본 경우, 창을 닫으면 자동 진행을 잇는다
+        if (gained > 0) setBanner("가위바위보로 " + fmt(gained) + "점 획득!", "big", 2400);
         if (autoOn && state.jellySpins === 0) {
           if (state.score >= curBet()) setTimeout(function () { if (autoOn && !miniOpen && !state.spinning) doSpin(); }, 500);
           else setAuto(false);
         }
       }
-      async function miniPlay(pick) {
+      function startRpsChallenge() {
         if (!miniOpen || miniBusy) return;
+        ensureRpsFrame();
+        var f = $("rpsFrame");
+        if (!f.contentWindow) return;
         miniBusy = true;
-        $("miniSmall").disabled = true; $("miniBig").disabled = true; $("miniCollect").disabled = true;
-        if (!miniStaked) { // 첫 도전에서 당첨금을 점수에서 빼서 건다
-          state.score -= miniPot; miniStaked = true; render();
+        $("miniChallenge").disabled = true;
+        $("miniCollect").disabled = true;
+        if (!miniStaked) {
+          state.score -= miniPot;
+          miniStaked = true;
+          render();
         }
-        // 카지노식 하우스 엣지 (사용자 지시 2026-11-30): 고른 쪽이 나올 확률 45%, 환수율 90%
-        var winSide = Math.random() < 0.45;
-        var onSmall = (pick === "small") === winSide;
-        var n = onSmall ? 1 + Math.floor(Math.random() * 3) : 4 + Math.floor(Math.random() * 3);
-        var diceEl = $("miniDice");
-        diceEl.className = "mini-dice rolling";
-        renderDice(1 + Math.floor(Math.random() * 6));
-        $("miniMsg").textContent = "주사위가 굴러갑니다…";
-        var delays = [90, 90, 100, 110, 130, 150, 180, 220, 280]; // 점점 느려져 눈이 읽힌다
-        for (var di = 0; di < delays.length; di++) {
-          await wait(delays[di]);
-          renderDice(1 + Math.floor(Math.random() * 6));
-          if (AC && !muted) tone(94, AC.currentTime, 0.03, "triangle", 0.04);
-        }
-        diceEl.classList.remove("rolling");
-        renderDice(n);
-        diceEl.classList.add("land");
-        setTimeout(function () { diceEl.classList.remove("land"); }, 340);
-        if (AC && !muted) noiseHit(AC.currentTime, 0.05, 0.12, 1100, 1); // 착지 탁 소리
-        await wait(450); // 멈춘 눈을 확인할 시간
-        var win = (pick === "big") === (n >= 4);
-        if (win) {
+        setMusicMode("quiet");
+        rpsSessionSeq++;
+        $("miniMsg").textContent = "안 내면 진다, 가위 바위 보! 구호가 끝나기 전에 화면에서 골라 주세요.";
+        f.contentWindow.postMessage({
+          type: "rps:start",
+          options: { sessionId: "gorae-" + rpsSessionSeq, targetWins: 1, roundLimit: 1, muted: muted }
+        }, "*");
+      }
+      window.addEventListener("message", async function (event) {
+        var f = $("rpsFrame");
+        if (!f || event.source !== f.contentWindow) return;
+        var data = event.data;
+        if (!data || typeof data !== "object") return;
+        if (data.type === "rps:ready") { rpsReady = true; return; }
+        if (data.type !== "rps:complete" || !miniOpen || !miniBusy) return;
+        var out = data.outcome;
+        if (out === "win") {
           miniPot *= 2; miniRound++;
-          diceEl.classList.add("win");
           sfxFanfare(false);
           if (miniRound >= 5) {
-            $("miniMsg").textContent = "주사위 " + n + "! 5연속 성공! " + fmt(miniPot) + "점을 자동으로 받아요.";
+            $("miniMsg").textContent = "가위바위보 5연속 승리! " + fmt(miniPot) + "점을 자동으로 받아요.";
             miniPotRender();
-            await wait(1000);
+            await wait(1100);
             var got = miniPot; miniPot = 0;
             state.score += got;
             closeMini(got);
-          } else {
-            $("miniMsg").textContent = "주사위 " + n + "! 맞혔어요. 한 번 더 도전하거나 받을 수 있어요.";
-            miniPotRender();
+            return;
           }
+          $("miniMsg").textContent = "이겼어요! 현재 " + fmt(miniPot) + "점! 한 번 더 도전하거나 받을 수 있어요.";
+          miniPotRender();
+        } else if (out === "draw") {
+          $("miniMsg").textContent = "비겼어요! 건 금액은 그대로예요. 다시 도전하거나 받으세요.";
+          miniPotRender();
         } else {
-          diceEl.classList.add("lose");
           sfxMiss();
-          $("miniMsg").textContent = "주사위 " + n + "! 아쉬워요. 건 금액 " + fmt(miniPot) + "점을 잃었어요.";
-          state.jackpot += miniPot; // 미니게임에서 잃은 금액도 잭팟에 쌓인다
+          $("miniMsg").textContent = "아쉬워요! 가위바위보 패배로 건 금액 " + fmt(miniPot) + "점을 잃었어요.";
+          state.jackpot += miniPot;
           miniPot = 0;
           await wait(1200);
           closeMini(0);
+          return;
         }
         miniBusy = false;
-        $("miniSmall").disabled = false; $("miniBig").disabled = false; $("miniCollect").disabled = false;
-      }
+        $("miniChallenge").disabled = false;
+        $("miniCollect").disabled = false;
+      });
       function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
       async function celebrateJackpot() { // 잭팟 전용 이벤트 화면: 쌓인 잭팟 전액을 받고 10,000,000점으로 초기화
@@ -2783,8 +2782,7 @@
       });
       $("helpClose").addEventListener("click", function () { sfxButton(); $("helpModal").classList.remove("open"); });
       $("helpModal").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("open"); });
-      $("miniSmall").addEventListener("click", function () { initAudio(); miniPlay("small"); });
-      $("miniBig").addEventListener("click", function () { initAudio(); miniPlay("big"); });
+      $("miniChallenge").addEventListener("click", function () { initAudio(); startRpsChallenge(); });
       $("miniCollect").addEventListener("click", function () {
         if (!miniOpen || miniBusy) return;
         sfxButton();
@@ -2829,7 +2827,7 @@
       document.addEventListener("keydown", onFirstUserGesture, { passive: true });
       try { if (state.score !== START_SCORE) setBanner("이어서 시작해요. 남은 점수 " + fmt(state.score) + "점, 잭팟은 " + fmt(state.jackpot) + "점까지 쌓여 있어요.", "", 4200); } catch (e) {}
       try { applyBetBulbs(); } catch (e) {}
-      try { renderDice(6); } catch (e) {}
+      try { ensureRpsFrame(); } catch (e) {}
       $("gameTitle").addEventListener("click", function () { sfxButton(); window.location.href = "lucky7.html"; });
 
       render();
