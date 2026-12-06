@@ -282,12 +282,14 @@
       .modal-card h2 { margin: 0 0 4px; font-size: 22px; color: #ffe98a; font-weight: 400; }
       .modal-card h3 { margin: 16px 0 6px; font-size: 17px; color: #7fd4ff; font-weight: 400; }
       .modal-card p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.55; color: #d9f1ff; font-family: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
-      .mini-card { text-align: center; padding: 12px; }
-      .mini-rps-frame { width: 100%; height: min(56svh, 465px); border: 0; border-radius: 16px; background: #071324; display: block; margin: 6px 0 8px; }
-      .mini-pot { font-size: 18px; color: #ffd34d; margin: 2px 0 6px; }
-      .mini-btns { display: flex; gap: 8px; }
-      .mini-btn { flex: 1; padding: 11px 0; border: none; border-radius: 12px; font-size: 17px; line-height: 1.2; color: #fff; cursor: pointer; font-family: inherit; }
+      .mini-card { text-align: center; padding: 12px 12px 10px; }
+      .mini-card h2 { font-size: 20px; margin-bottom: 2px; }
+      .mini-rps-frame { width: 100%; height: 372px; border: 0; border-radius: 16px; background: #071324; display: block; margin: 4px 0 8px; }
+      .mini-pot { font-size: 17px; color: #ffd34d; margin: 2px 0 4px; }
+      .mini-btns { display: flex; gap: 8px; align-items: stretch; }
+      .mini-btn { flex: 1; padding: 11px 6px; border: none; border-radius: 12px; font-size: 16px; line-height: 1.2; color: #fff; cursor: pointer; font-family: inherit; }
       .mini-btn.challenge { background: linear-gradient(180deg, #ff6b57, #d8453a); box-shadow: 0 3px 0 #7b1e17; }
+      .mini-btns .mini-collect { flex: 1; width: auto; margin-top: 0; padding: 11px 6px; font-size: 16px; }
       .mini-btn:disabled { opacity: .45; }
       .mini-collect { width: 100%; margin-top: 10px; padding: 11px 0; border-radius: 12px; border: 2px solid #b98a2f; background: #12365e; color: #ffe98a; font-size: 18px; cursor: pointer; font-family: inherit; }
       .mini-collect:disabled { opacity: .45; }
@@ -467,10 +469,10 @@
         <div class="mini-pot" id="miniPot">건 금액 0점</div>
         <iframe class="mini-rps-frame" id="rpsFrame" title="가위바위보 미니게임" allow="autoplay"></iframe>
         <div class="mini-btns">
-          <button type="button" class="mini-btn challenge" id="miniChallenge">✊ 가위바위보 도전 (2배)</button>
+          <button type="button" class="mini-btn challenge" id="miniChallenge">✊ 도전 (2배)</button>
+          <button type="button" class="mini-collect" id="miniCollect">그냥 받기</button>
         </div>
-        <button type="button" class="mini-collect" id="miniCollect">그냥 받기</button>
-        <p class="mini-msg" id="miniMsg"></p>
+        <p class="mini-msg" id="miniMsg" style="font-size:13px;margin:6px 0 0;"></p>
       </div>
     </div>
     <div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
@@ -2314,15 +2316,15 @@
           ? "걸린 금액 " + fmt(miniPot) + "점"
           : "현재 " + fmt(miniPot) + "점 · " + miniRound + "연속 성공 (최대 5회)";
         $("miniChallenge").textContent = miniRound === 0
-          ? "✊ 가위바위보 도전 (2배)"
-          : "✊ 한 번 더 도전 (" + fmt(miniPot * 2) + "점)";
+          ? "✊ 도전 (2배)"
+          : "✊ 재도전 (" + fmt(miniPot * 2) + ")";
         $("miniCollect").textContent = miniRound === 0 ? "그냥 받기" : "받기 (" + fmt(miniPot) + "점)";
       }
       function ensureRpsFrame() {
         var f = $("rpsFrame");
         if (!f.getAttribute("src")) {
           var origin = location.origin && location.origin !== "null" ? location.origin : "*";
-          f.src = "./rps/index.html?v=2&embed=1&parentOrigin=" + encodeURIComponent(origin);
+          f.src = "./rps/index.html?v=3&embed=1&parentOrigin=" + encodeURIComponent(origin);
         }
       }
       function openMini(amount) {
