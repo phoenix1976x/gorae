@@ -168,82 +168,82 @@
       /* ---------- (4) 로또 : 딥그린 ---------- */
       .tile-lotto { background: linear-gradient(162deg, #14532d, #082916); }
 
-      /* ---------- Muse 초대 배너 (타일 아래, 안전 영역 위) ---------- */
-      .muse-banner {
+      /* ---------- 무료 전자책 배너 (타일 아래, 누르면 공부방으로) ---------- */
+      .ebook-banner {
         grid-column: 1 / -1;
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 9px 11px;
-        border-radius: 14px;
-        background: linear-gradient(150deg, #12253c, #07131f 70%);
-        border: 1px solid rgba(255, 211, 77, .34);
-        box-shadow: 0 8px 18px rgba(0, 10, 24, .38), inset 0 1px 0 rgba(255, 255, 255, .06);
+        gap: 12px;
+        padding: 12px;
+        border-radius: 18px;
+        background:
+          radial-gradient(120% 140% at 0% 0%, rgba(255, 200, 80, .20), rgba(255, 200, 80, 0) 58%),
+          linear-gradient(150deg, #2b1c10, #120b06 72%);
+        border: 1px solid rgba(255, 211, 77, .42);
+        box-shadow: 0 14px 28px rgba(0, 10, 24, .48), inset 0 1px 0 rgba(255, 240, 200, .10);
+        text-decoration: none;
+        color: inherit;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        transition: transform .09s ease, box-shadow .09s ease, filter .09s ease;
       }
-      .muse-banner .mb-main { flex: 1 1 auto; min-width: 0; }
-      .muse-banner .mb-title {
-        font-size: 12.5px;
-        font-weight: 800;
+      .ebook-banner:active {
+        transform: translateY(3px) scale(.985);
+        box-shadow: 0 6px 14px rgba(0, 10, 24, .45);
+        filter: brightness(1.08);
+      }
+      .ebook-banner:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+      .ebook-banner .eb-cover {
+        flex: none;
+        width: clamp(76px, 21vw, 108px);
+        height: auto;
+        display: block;
+        border-radius: 9px;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .14);
+      }
+      .ebook-banner .eb-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+      .ebook-banner .eb-kicker {
+        font-size: 9.5px;
+        font-weight: 900;
+        letter-spacing: .10em;
+        color: #ffcf5c;
+      }
+      .ebook-banner .eb-title {
+        font-family: "Black Han Sans", "Noto Sans KR", sans-serif;
+        font-size: clamp(15px, 4.4vw, 19px);
+        line-height: 1.16;
         letter-spacing: -.01em;
-        line-height: 1.25;
-        color: #ffd869;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        color: #fff;
+        word-break: keep-all;
       }
-      .muse-banner .mb-desc {
-        margin-top: 3px;
+      .ebook-banner .eb-desc {
         font-size: 10.5px;
         font-weight: 600;
         line-height: 1.32;
-        color: #b9d6ea;
+        color: #e2d5c4;
         word-break: keep-all;
-        user-select: text;
-        -webkit-user-select: text;
       }
-      .muse-banner .mb-desc b { color: #fff; letter-spacing: .04em; }
-      .muse-banner .mb-note {
-        margin-top: 2px;
-        font-size: 9px;
-        line-height: 1.3;
-        color: #7f9db2;
-      }
-      .muse-banner .mb-actions { flex: none; display: flex; flex-direction: column; gap: 5px; }
-      .muse-banner .mb-copy,
-      .muse-banner .mb-join {
-        font: inherit;
-        font-size: 10.5px;
-        font-weight: 800;
-        line-height: 1;
-        padding: 7px 9px;
-        border-radius: 9px;
-        min-width: 78px;
+      .ebook-banner .eb-cta {
+        display: block;
+        margin-top: 3px;
+        padding: 9px 10px;
+        border-radius: 11px;
         text-align: center;
-        white-space: nowrap;
-        text-decoration: none;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-        touch-action: manipulation;
-      }
-      .muse-banner .mb-copy {
-        border: 1px solid rgba(255, 211, 77, .5);
-        background: rgba(255, 211, 77, .1);
-        color: #ffdf8a;
-      }
-      .muse-banner .mb-copy.ok {
-        background: #2f7d4f;
-        border-color: #49b97a;
-        color: #eafff2;
-      }
-      .muse-banner .mb-join {
-        border: 1px solid transparent;
-        background: linear-gradient(#ffe490, #efb32c);
+        font-size: 12px;
+        font-weight: 900;
+        line-height: 1.25;
+        letter-spacing: -.01em;
         color: #231803;
+        background: linear-gradient(#ffe490, #efb32c);
         box-shadow: 0 3px 0 #8a5f00;
+        word-break: keep-all;
       }
-      .muse-banner .mb-join:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a5f00; }
-      .muse-banner .mb-copy:focus-visible,
-      .muse-banner .mb-join:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+      .ebook-banner .eb-note {
+        font-size: 8.5px;
+        line-height: 1.3;
+        color: #9c9184;
+        word-break: keep-all;
+      }
 
       @media (prefers-reduced-motion: reduce) {
         .tile { transition: none; }
@@ -254,7 +254,9 @@
           grid-template-columns: repeat(4, minmax(0, 1fr));
           grid-template-rows: minmax(0, 1fr) auto;
         }
-        .muse-banner { padding: 7px 10px; }
+        .ebook-banner { padding: 8px; gap: 9px; }
+        .ebook-banner .eb-cover { width: 64px; }
+        .ebook-banner .eb-note { display: none; }
       }
     </style>
   </head>
@@ -497,18 +499,17 @@
         </span>
       </a>
 
-      <!-- Muse 초대 코드 배너 -->
-      <aside class="muse-banner" aria-label="Muse 초대 코드 안내">
-        <div class="mb-main">
-          <div class="mb-title">🎁 개인 AI Muse · 10억 보너스 토큰</div>
-          <div class="mb-desc">가입 후 48시간 내 설정에서 초대코드 <b>XMS8WN</b> 입력 (소진 시 종료)</div>
-          <div class="mb-note">※ 이 초대코드를 쓰면 저도 같이 토큰을 받아요.</div>
+      <!-- 무료 전자책 배너 (카드 어디를 눌러도 공부방으로) -->
+      <a class="ebook-banner" href="https://t.me/+htnH5icJSzw4ZWY1" target="_blank" rel="noopener" aria-label="무료 전자책 주식 쉽게 따라하기 141쪽 — 텔레그램 공부방에서 PDF 받기">
+        <img class="eb-cover" src="promo/stock_easy_cover.png" alt="주식 쉽게 따라하기 표지" width="1323" height="2245" loading="lazy" decoding="async">
+        <div class="eb-main">
+          <div class="eb-kicker">무료 전자책 · PDF 141쪽</div>
+          <div class="eb-title">📘 『주식 쉽게 따라하기』</div>
+          <div class="eb-desc">차트 원리 · 호가창 · 지정가 · 세금까지 한 권에</div>
+          <span class="eb-cta">텔레그램 공부방에서 무료 받기 →</span>
+          <div class="eb-note">※ 교육용 자료이며 종목 매매 권유가 아닙니다.</div>
         </div>
-        <div class="mb-actions">
-          <button type="button" class="mb-copy" id="mbCopy" data-code="XMS8WN">코드 복사</button>
-          <a class="mb-join" href="https://muse.ai/join" target="_blank" rel="noopener noreferrer">가입하기 →</a>
-        </div>
-      </aside>
+      </a>
 
     </main>
 
@@ -520,47 +521,6 @@
           tile.addEventListener(ev, function () { tile.classList.remove('pressed'); });
         });
       });
-      /* 초대코드 원클릭 복사 */
-      (function () {
-        var btn = document.getElementById('mbCopy');
-        if (!btn) return;
-        var code = btn.getAttribute('data-code') || 'XMS8WN';
-        var idle = btn.textContent;
-        var timer = null;
-        function flash(text, ok) {
-          btn.textContent = text;
-          btn.classList.toggle('ok', !!ok);
-          if (timer) clearTimeout(timer);
-          timer = setTimeout(function () {
-            btn.textContent = idle;
-            btn.classList.remove('ok');
-          }, 1700);
-        }
-        function legacy() {
-          var ok = false;
-          try {
-            var t = document.createElement('textarea');
-            t.value = code;
-            t.setAttribute('readonly', '');
-            t.style.position = 'fixed';
-            t.style.top = '-1000px';
-            t.style.opacity = '0';
-            document.body.appendChild(t);
-            t.select();
-            t.setSelectionRange(0, code.length);
-            ok = document.execCommand('copy');
-            document.body.removeChild(t);
-          } catch (e) { ok = false; }
-          flash(ok ? '복사됨 ✓' : '길게 눌러 복사', ok);
-        }
-        btn.addEventListener('click', function () {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(code).then(function () { flash('복사됨 ✓', true); }, legacy);
-          } else {
-            legacy();
-          }
-        });
-      })();
     </script>
   </body>
 </html>
